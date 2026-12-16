@@ -9,9 +9,9 @@ public sealed class TrayIconService : IDisposable
 
     public TrayIconService(Action open, Action exit)
     {
-        _menu.Items.Add("Abrir ReMinder", null, (_, _) => open());
+        _menu.Items.Add("Open ReMinder", null, (_, _) => open());
         _menu.Items.Add(new Forms.ToolStripSeparator());
-        _menu.Items.Add("Salir", null, (_, _) => exit());
+        _menu.Items.Add("Exit", null, (_, _) => exit());
 
         _icon = new Forms.NotifyIcon
         {

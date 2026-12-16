@@ -1,6 +1,7 @@
 using System.IO;
 using System.Windows;
 using ReMinder.Services;
+using ReMinder.ViewModels;
 using ReMinder.Views;
 
 namespace ReMinder;
@@ -23,17 +24,18 @@ public partial class App : Application
                 Shutdown();
                 return;
             }
-            new StorageService().Initialize();
+            var storage = new StorageService();
+            storage.Initialize();
+            _window = new MainWindow(new MainViewModel(storage));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            MessageBox.Show($"No se pudo iniciar ReMinder:\n{ex.Message}", "ReMinder",
+            MessageBox.Show($"ReMinder could not start:\n{ex.Message}", "ReMinder",
                 MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(1);
             return;
         }
 
-        _window = new MainWindow();
         _tray = new TrayIconService(ShowMainWindow, ExitApplication);
         _instance.Listen(() => Dispatcher.BeginInvoke(ShowMainWindow));
         _window.Show();

@@ -4,21 +4,60 @@
         Title="ReMinder" Width="900" Height="600" MinWidth="560" MinHeight="400"
         WindowStartupLocation="CenterScreen" FontFamily="Segoe UI Variable, Segoe UI"
         Background="#202020" Foreground="#FFFFFF">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+    </Window.Resources>
     <Grid Margin="32,24">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
-        <TextBlock Text="Recordatorios" FontSize="28" FontWeight="SemiBold" />
-        <Border Grid.Row="1" Margin="0,20" Background="#2B2B2B" CornerRadius="8">
-            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="24">
-                <TextBlock Text="Aún no tienes recordatorios" FontSize="20" HorizontalAlignment="Center" />
-                <TextBlock Text="Aquí aparecerán tus tarjetas con su cuenta regresiva."
-                           Margin="0,8,0,0" Opacity="0.7" TextWrapping="Wrap" TextAlignment="Center" />
-            </StackPanel>
-        </Border>
-        <Button Grid.Row="2" Content="+ Nuevo recordatorio" HorizontalAlignment="Right"
-                Padding="20,8" IsEnabled="False" />
+        <TextBlock Text="Reminders" FontSize="28" FontWeight="SemiBold" />
+
+        <ScrollViewer Grid.Row="1" Margin="0,20" VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding Reminders}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Width="380" Margin="0,0,12,12" Padding="20" CornerRadius="8"
+                                Background="#2B2B2B" BorderBrush="#383838" BorderThickness="1">
+                            <StackPanel>
+                                <DockPanel>
+                                    <CheckBox DockPanel.Dock="Right" VerticalAlignment="Top"
+                                              Style="{StaticResource ToggleSwitch}" ToolTip="Enable or disable"
+                                              AutomationProperties.Name="{Binding Name, StringFormat=Enable {0}}"
+                                              IsChecked="{Binding IsEnabled}" />
+                                    <TextBlock Text="{Binding Name}" FontSize="20" FontWeight="SemiBold"
+                                               TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
+                                </DockPanel>
+                                <TextBlock Text="{Binding Title}" Opacity="0.8" Margin="0,4,0,0"
+                                           TextTrimming="CharacterEllipsis" />
+                                <Border Background="#383838" CornerRadius="4" Padding="8,4" Margin="0,12"
+                                        HorizontalAlignment="Left">
+                                    <TextBlock Text="{Binding Recurrence}" FontSize="12" TextWrapping="Wrap" />
+                                </Border>
+                                <TextBlock Text="{Binding Status}" Opacity="0.65" />
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                                    <Button Content="Edit" Command="{Binding EditCommand}" MinWidth="72" />
+                                    <Button Content="Delete" Command="{Binding DeleteCommand}" MinWidth="72" Margin="8,0,0,0" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center"
+                    Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock Text="No reminders yet" FontSize="20" HorizontalAlignment="Center" />
+            <TextBlock Text="Select “+ New Reminder” to create your first one." Margin="0,8,0,0" Opacity="0.7" />
+        </StackPanel>
+
+        <Button Grid.Row="2" Content="+ New Reminder" HorizontalAlignment="Right" Padding="20,8"
+                Style="{DynamicResource AccentButtonStyle}" Command="{Binding AddCommand}" />
     </Grid>
 </Window>

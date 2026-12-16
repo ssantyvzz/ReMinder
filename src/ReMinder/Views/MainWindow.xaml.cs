@@ -1,7 +1,9 @@
 using System.ComponentModel;
-using System.Runtime.InteropServices;
 using System.Windows;
-using System.Windows.Interop;
+using Microsoft.Win32;
+using ReMinder.Models;
+using ReMinder.Services;
+using ReMinder.ViewModels;
 
 namespace ReMinder.Views;
 
@@ -9,7 +11,30 @@ public partial class MainWindow : Window
 {
     private bool _allowClose;
 
-    public MainWindow() => InitializeComponent();
+    public MainWindow(MainViewModel viewModel)
+    {
+        InitializeComponent();
+        viewModel.ShowEditor = ShowEditor;
+        viewModel.Confirm = message => MessageBox.Show(this, message, "ReMinder",
+            MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes;
+        viewModel.ShowError = message => MessageBox.Show(this, message, "ReMinder",
+            MessageBoxButton.OK, MessageBoxImage.Error);
+        DataContext = viewModel;
+    }
+
+    private ReminderConfig? ShowEditor(ReminderConfig? config)
+    {
+        using var audio = new AudioPlayerService();
+        var editor = new ReminderEditorWindow { Owner = this };
+        var viewModel = new ReminderEditorViewModel(config, audio, filter =>
+        {
+            var dialog = new OpenFileDialog { Filter = filter };
+            return dialog.ShowDialog(editor) == true ? dialog.FileName : null;
+        });
+        viewModel.Saved += () => editor.DialogResult = true;
+        editor.DataContext = viewModel;
+        return editor.ShowDialog() == true ? viewModel.Result : null;
+    }
 
     public void AllowClose() => _allowClose = true;
 
@@ -36,10 +61,6 @@ public partial class MainWindow : Window
     protected override void OnSourceInitialized(EventArgs e)
     {
         base.OnSourceInitialized(e);
-        var enabled = 1; // DWMWA_USE_IMMERSIVE_DARK_MODE = 20
-        _ = DwmSetWindowAttribute(new WindowInteropHelper(this).Handle, 20, ref enabled, sizeof(int));
+        DarkTitleBar.Apply(this);
     }
-
-    [DllImport("dwmapi.dll")]
-    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
 }
