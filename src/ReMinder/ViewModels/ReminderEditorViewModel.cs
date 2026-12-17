@@ -36,6 +36,11 @@ public sealed class ReminderEditorViewModel : ViewModelBase
         (DayOfWeek, RequiresManualAck, MissedPolicy) = (c.DayOfWeek, c.RequiresManualAck, c.MissedPolicy);
         (_iconPath, _soundPath) = (c.IconPath, c.SoundPath);
 
+        var start = c.StartAt?.ToLocalTime().DateTime;
+        HasStartAt = start is not null;
+        StartDate = start?.Date ?? DateTime.Today;
+        (StartHour, StartMinute) = (start?.Hour ?? 9, start?.Minute ?? 0);
+
         PickIconCommand = new RelayCommand(() =>
             IconPath = pickFile("Images (*.png;*.jpg;*.ico)|*.png;*.jpg;*.ico") ?? IconPath);
         ClearIconCommand = new RelayCommand(() => IconPath = null);
@@ -65,6 +70,11 @@ public sealed class ReminderEditorViewModel : ViewModelBase
     public DayOfWeek DayOfWeek { get; set; }
     public bool RequiresManualAck { get; set; }
     public MissedPolicy MissedPolicy { get; set; }
+
+    public bool HasStartAt { get; set; }
+    public DateTime? StartDate { get; set; }
+    public int StartHour { get; set; }
+    public int StartMinute { get; set; }
 
     public ScheduleType ScheduleType
     {
@@ -144,11 +154,20 @@ public sealed class ReminderEditorViewModel : ViewModelBase
         if (uri.Length > 0 && !Uri.TryCreate(uri, UriKind.Absolute, out _))
         { Error = "The launch URI is not valid."; return; }
 
+        DateTimeOffset? startAt = null;
+        if (HasStartAt)
+        {
+            if (StartDate is not { } date) { Error = "Choose a start date."; return; }
+            var local = date.Date.AddHours(StartHour).AddMinutes(StartMinute);
+            if (TimeZoneInfo.Local.IsInvalidTime(local)) local = local.AddHours(1); // skipped by DST
+            startAt = new DateTimeOffset(local);
+        }
+
         Result = _original with
         {
             Name = Name.Trim(), Title = Title.Trim(), Message = Message.Trim(),
             LaunchUri = uri.Length > 0 ? uri : null,
-            ScheduleType = ScheduleType, MinuteOfHour = MinuteOfHour,
+            ScheduleType = ScheduleType, StartAt = startAt, MinuteOfHour = MinuteOfHour,
             TimeOfDay = new TimeOnly(Hour, Minute), Interval = interval,
             WeekInterval = weeks, DayOfWeek = DayOfWeek,
             RequiresManualAck = RequiresManualAck, MissedPolicy = MissedPolicy,

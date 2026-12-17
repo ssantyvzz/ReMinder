@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Windows.Input;
 using ReMinder.Models;
+using ReMinder.Services;
 
 namespace ReMinder.ViewModels;
 
@@ -9,22 +10,36 @@ public sealed class ReminderItemViewModel : ViewModelBase
     private readonly Func<ReminderConfig, bool> _trySave;
 
     public ReminderItemViewModel(ReminderConfig config, Func<ReminderConfig, bool> trySave,
-        Action<ReminderItemViewModel> edit, Action<ReminderItemViewModel> delete)
+        Action<ReminderItemViewModel> edit, Action<ReminderItemViewModel> delete,
+        Action<Guid> confirm)
     {
         Config = config;
         _trySave = trySave;
         EditCommand = new RelayCommand(() => edit(this));
         DeleteCommand = new RelayCommand(() => delete(this));
+        ConfirmCommand = new RelayCommand(() => confirm(Config.Id));
     }
 
     public ReminderConfig Config { get; private set; }
     public ICommand EditCommand { get; }
     public ICommand DeleteCommand { get; }
+    public ICommand ConfirmCommand { get; }
+
+    private string _countdown = string.Empty;
+    private bool _isWaiting;
+
+    public string Countdown { get => _countdown; private set => Set(ref _countdown, value); }
+    public bool IsWaiting { get => _isWaiting; private set => Set(ref _isWaiting, value); }
+
+    public void Refresh(ReminderState? state, DateTimeOffset nowUtc)
+    {
+        Countdown = CountdownFormatter.Format(Config, state, nowUtc);
+        IsWaiting = Config.IsEnabled && state?.Status == ReminderStatus.WaitingConfirmation;
+    }
 
     public string Name => Config.Name;
     public string Title => Config.Title;
     public string Recurrence => Describe(Config);
-    public string Status => Config.IsEnabled ? "Countdown not available yet" : "Paused";
 
     public bool IsEnabled
     {
@@ -35,7 +50,6 @@ public sealed class ReminderItemViewModel : ViewModelBase
             var updated = Config with { IsEnabled = value };
             if (_trySave(updated)) Config = updated;
             OnPropertyChanged(); // also reverts the switch when saving fails
-            OnPropertyChanged(nameof(Status));
         }
     }
 

@@ -22,8 +22,19 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border Width="380" Margin="0,0,12,12" Padding="20" CornerRadius="8"
-                                Background="#2B2B2B" BorderBrush="#383838" BorderThickness="1">
+                        <Border Width="380" Margin="0,0,12,12" Padding="20" CornerRadius="8" BorderThickness="1">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background" Value="#2B2B2B" />
+                                    <Setter Property="BorderBrush" Value="#383838" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsWaiting}" Value="True">
+                                            <Setter Property="Background" Value="#3A3222" />
+                                            <Setter Property="BorderBrush" Value="#FFB900" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
                             <StackPanel>
                                 <DockPanel>
                                     <CheckBox DockPanel.Dock="Right" VerticalAlignment="Top"
@@ -39,7 +50,11 @@
                                         HorizontalAlignment="Left">
                                     <TextBlock Text="{Binding Recurrence}" FontSize="12" TextWrapping="Wrap" />
                                 </Border>
-                                <TextBlock Text="{Binding Status}" Opacity="0.65" />
+                                <TextBlock Text="{Binding Countdown}" FontSize="18" />
+                                <Button Content="Confirm &amp; Restart" Command="{Binding ConfirmCommand}"
+                                        HorizontalAlignment="Stretch" Margin="0,12,0,0" Padding="8"
+                                        Style="{DynamicResource AccentButtonStyle}"
+                                        Visibility="{Binding IsWaiting, Converter={StaticResource BoolToVisibility}}" />
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
                                     <Button Content="Edit" Command="{Binding EditCommand}" MinWidth="72" />
                                     <Button Content="Delete" Command="{Binding DeleteCommand}" MinWidth="72" Margin="8,0,0,0" />

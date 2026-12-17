@@ -65,6 +65,18 @@
                     </UniformGrid>
                 </StackPanel>
 
+                <CheckBox x:Name="StartToggle" IsChecked="{Binding HasStartAt}" Content="Start at a specific date and time"
+                          Margin="0,16,0,0" />
+                <StackPanel Visibility="{Binding IsChecked, ElementName=StartToggle, Converter={StaticResource Show}}">
+                    <DatePicker SelectedDate="{Binding StartDate}" AutomationProperties.Name="Start date" Margin="0,8" />
+                    <UniformGrid Columns="2">
+                        <ComboBox ItemsSource="{Binding Hours}" SelectedItem="{Binding StartHour}" ItemStringFormat="00"
+                                  AutomationProperties.Name="Start hour" Margin="0,0,4,0" />
+                        <ComboBox ItemsSource="{Binding Minutes}" SelectedItem="{Binding StartMinute}" ItemStringFormat="00"
+                                  AutomationProperties.Name="Start minute" Margin="4,0,0,0" />
+                    </UniformGrid>
+                </StackPanel>
+
                 <CheckBox IsChecked="{Binding RequiresManualAck}" Margin="0,16,0,0">
                     <TextBlock Text="Require manual confirmation before restarting timer" TextWrapping="Wrap" />
                 </CheckBox>
