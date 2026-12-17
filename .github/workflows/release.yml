@@ -12,15 +12,35 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
-      - name: Publish and package
+      - name: Extract release notes from CHANGELOG.md
         shell: pwsh
         run: |
           $version = $env:GITHUB_REF_NAME.TrimStart('v')
-          dotnet publish src/ReMinder/ReMinder.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -p:Version=$version -o publish
+          $pattern = "(?ms)^## \[$([regex]::Escape($version))\][^\n]*\n(.*?)(?=^## \[|\z)"
+          $match = [regex]::Match((Get-Content CHANGELOG.md -Raw -Encoding utf8), $pattern)
+          $notes = $match.Groups[1].Value.Trim()
+          if (-not $notes) { throw "CHANGELOG.md has no notes for version $version" }
+          Set-Content release-notes.md $notes -Encoding utf8
+      - name: Publish executables
+        shell: pwsh
+        run: |
+          $version = $env:GITHUB_REF_NAME.TrimStart('v')
+          $common = @('src/ReMinder/ReMinder.csproj', '-c', 'Release', '-r', 'win-x64',
+            '-p:PublishSingleFile=true', '-p:IncludeNativeLibrariesForSelfExtract=true',
+            '-p:DebugType=none', "-p:Version=$version")
+
+          dotnet publish @common --self-contained true -p:EnableCompressionInSingleFile=true -o publish/self-contained
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          Compress-Archive -Path publish/* -DestinationPath "ReMinder-$env:GITHUB_REF_NAME-win-x64.zip"
+          dotnet publish @common --self-contained false -o publish/framework-dependent
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          New-Item -ItemType Directory dist | Out-Null
+          Copy-Item publish/self-contained/ReMinder.exe "dist/ReMinder-$env:GITHUB_REF_NAME-win-x64-self-contained.exe"
+          Copy-Item publish/framework-dependent/ReMinder.exe "dist/ReMinder-$env:GITHUB_REF_NAME-win-x64-framework-dependent.exe"
       - name: Create GitHub Release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create $env:GITHUB_REF_NAME "ReMinder-$env:GITHUB_REF_NAME-win-x64.zip" --title "ReMinder $env:GITHUB_REF_NAME" --generate-notes --verify-tag
+        run: |
+          $files = (Get-ChildItem dist/*.exe).FullName
+          gh release create $env:GITHUB_REF_NAME $files --title "ReMinder $env:GITHUB_REF_NAME" --notes-file release-notes.md --verify-tag

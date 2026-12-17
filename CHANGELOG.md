@@ -4,10 +4,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-## [1.0.0] - 2026-12-16
+## [1.0.0] - 2026-12-17
 ### Added
-- Phase 1: WPF .NET 10 solution, system tray, single instance and JSON storage with atomic writes
-- Phase 2: reminder cards and editor (create, edit, enable, disable, delete)
-- Phase 3: scheduler with hourly, daily, interval and weekly rules, manual confirmation and missed-reminder policy
-- Phase 4: Windows toast notifications with confirm and snooze, custom image, sound and launch URI
-- Phase 5: start with Windows, app icon, self-contained publishing, documentation and GitHub Actions
+- Hourly, daily, interval and weekly (every *N* weeks) reminders, with an optional start date and time
+- Reminder cards with a live countdown, and an editor to create, edit, enable, disable and delete reminders
+- Manual confirmation before a timer restarts
+- Policy for reminders missed while the PC was off: trigger immediately or skip
+- Windows toast notifications with confirm and snooze actions, custom image, `.wav` sound and launch URI
+- System tray icon that keeps reminders running after the window is closed
+- Start with Windows option and single-instance behavior
+- Automatic local storage with atomic writes
+- Self-contained and framework-dependent Windows x64 executables

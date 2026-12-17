@@ -20,7 +20,7 @@ _Próximamente: panel principal, editor y notificación._
 
 ## Requisitos
 - Windows 10 (versión 1809 o posterior) o Windows 11
-- SDK de .NET 10 para compilar. El ejecutable publicado es autocontenido.
+- SDK de .NET 10 para compilar. Consulta Descargas para los requisitos de ejecución.
 
 ## Compilar y ejecutar
 ```powershell
@@ -29,7 +29,13 @@ cd <carpeta-del-repositorio>
 dotnet run --project src/ReMinder/ReMinder.csproj
 ```
 
+## Descargas
+Cada release incluye dos ejecutables para Windows x64:
+- `self-contained`: más grande, funciona sin instalar .NET.
+- `framework-dependent`: más pequeño, requiere .NET 10 Desktop Runtime (x64).
+
 ## Publicar
+Autocontenido (para el que depende del framework, usa `--self-contained false` y quita `EnableCompressionInSingleFile`):
 ```powershell
 dotnet publish src/ReMinder/ReMinder.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o publish
 ```

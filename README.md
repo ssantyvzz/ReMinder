@@ -20,7 +20,7 @@ _Coming soon: dashboard, editor and toast notification._
 
 ## Requirements
 - Windows 10 (version 1809 or later) or Windows 11
-- .NET 10 SDK to build. The released executable is self-contained.
+- .NET 10 SDK to build. See Downloads for runtime requirements.
 
 ## Build and run
 ```powershell
@@ -29,7 +29,13 @@ cd <repository-folder>
 dotnet run --project src/ReMinder/ReMinder.csproj
 ```
 
+## Downloads
+Each release includes two Windows x64 executables:
+- `self-contained`: larger, runs without installing .NET.
+- `framework-dependent`: smaller, requires the .NET 10 Desktop Runtime (x64).
+
 ## Publish
+Self-contained (for the framework-dependent build, use `--self-contained false` and remove `EnableCompressionInSingleFile`):
 ```powershell
 dotnet publish src/ReMinder/ReMinder.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o publish
 ```
