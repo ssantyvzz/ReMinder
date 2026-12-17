@@ -1,5 +1,6 @@
 using System.IO;
 using System.Windows;
+using Microsoft.Toolkit.Uwp.Notifications;
 using ReMinder.Models;
 using ReMinder.Services;
 using ReMinder.ViewModels;
@@ -9,9 +10,12 @@ namespace ReMinder;
 
 public partial class App : Application
 {
+    private readonly AudioPlayerService _audio = new();
     private SingleInstanceService? _instance;
     private TrayIconService? _tray;
+    private ToastNotificationService? _toasts;
     private MainWindow? _window;
+    private MainViewModel? _viewModel;
     private SchedulerEngine? _scheduler;
 
     protected override void OnStartup(StartupEventArgs e)
@@ -29,13 +33,18 @@ public partial class App : Application
             var storage = new StorageService();
             storage.Initialize();
             _scheduler = new SchedulerEngine(storage);
-            var viewModel = new MainViewModel(storage, _scheduler);
-            _window = new MainWindow(viewModel);
+            _viewModel = new MainViewModel(storage, _scheduler);
+            _window = new MainWindow(_viewModel)
+            {
+                TestNotification = reminder => Alert(reminder, isTest: true)
+            };
             _tray = new TrayIconService(ShowMainWindow, ExitApplication,
-                () => viewModel.PendingConfirmations, viewModel.Confirmed);
+                () => _viewModel.PendingConfirmations, _viewModel.Confirmed);
+            _toasts = new ToastNotificationService(
+                activation => Dispatcher.BeginInvoke(() => OnToastActivated(activation)));
 
-            _scheduler.Ticked += (_, _) => Dispatcher.BeginInvoke(viewModel.RefreshStates);
-            _scheduler.ReminderTriggered += (_, args) => Dispatcher.BeginInvoke(() => OnReminderTriggered(args.Reminder));
+            _scheduler.Ticked += (_, _) => Dispatcher.BeginInvoke(_viewModel.RefreshStates);
+            _scheduler.ReminderTriggered += (_, args) => Dispatcher.BeginInvoke(() => Alert(args.Reminder));
             _scheduler.Start();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -47,13 +56,35 @@ public partial class App : Application
         }
 
         _instance.Listen(() => Dispatcher.BeginInvoke(ShowMainWindow));
-        _window.Show();
+
+        // When a toast click launched the app, stay in the tray unless the action needs the window
+        if (!ToastNotificationManagerCompat.WasCurrentProcessToastActivated()) _window.Show();
     }
 
-    private void OnReminderTriggered(ReminderConfig reminder) =>
-        _tray?.Notify(
-            string.IsNullOrWhiteSpace(reminder.Title) ? reminder.Name : reminder.Title,
-            string.IsNullOrWhiteSpace(reminder.Message) ? reminder.Name : reminder.Message);
+    private void Alert(ReminderConfig reminder, bool isTest = false)
+    {
+        if (_toasts?.ShowReminderToast(reminder, isTest) != true)
+            _tray?.Notify(reminder.Name, string.IsNullOrWhiteSpace(reminder.Message) ? reminder.Name : reminder.Message);
+        _audio.Play(reminder.SoundPath);
+    }
+
+    private void OnToastActivated(ToastActivation activation)
+    {
+        _audio.Stop();
+        switch (activation.Action)
+        {
+            case "ack" when !activation.IsTest:
+                _viewModel?.Confirmed(activation.Id);
+                break;
+            case "snooze" when !activation.IsTest:
+                _scheduler?.SnoozeReminder(activation.Id.ToString(), TimeSpan.FromMinutes(activation.Minutes));
+                break;
+            case null:
+                if (activation.LaunchUri is not { } uri || !ToastNotificationService.TryOpenUri(uri))
+                    ShowMainWindow();
+                break;
+        }
+    }
 
     private void ShowMainWindow() => _window?.BringToFront();
 
@@ -72,6 +103,8 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         _scheduler?.Dispose();
+        _toasts?.Dispose();
+        _audio.Dispose();
         _tray?.Dispose();
         _instance?.Dispose();
         base.OnExit(e);

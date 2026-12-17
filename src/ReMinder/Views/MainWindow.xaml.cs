@@ -11,6 +11,8 @@ public partial class MainWindow : Window
 {
     private bool _allowClose;
 
+    public Action<ReminderConfig> TestNotification { get; set; } = _ => { };
+
     public MainWindow(MainViewModel viewModel)
     {
         InitializeComponent();
@@ -30,7 +32,7 @@ public partial class MainWindow : Window
         {
             var dialog = new OpenFileDialog { Filter = filter };
             return dialog.ShowDialog(editor) == true ? dialog.FileName : null;
-        });
+        }, TestNotification);
         viewModel.Saved += () => editor.DialogResult = true;
         editor.DataContext = viewModel;
         return editor.ShowDialog() == true ? viewModel.Result : null;

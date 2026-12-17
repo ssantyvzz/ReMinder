@@ -16,7 +16,7 @@ public sealed class ReminderEditorViewModel : ViewModelBase
     private string _error = string.Empty;
 
     public ReminderEditorViewModel(ReminderConfig? config, AudioPlayerService audio,
-        Func<string, string?> pickFile)
+        Func<string, string?> pickFile, Action<ReminderConfig> testNotification)
     {
         IsNew = config is null;
         _original = config ?? new ReminderConfig
@@ -48,6 +48,13 @@ public sealed class ReminderEditorViewModel : ViewModelBase
             SoundPath = pickFile("WAV audio (*.wav)|*.wav") ?? SoundPath);
         ClearSoundCommand = new RelayCommand(() => { audio.Stop(); SoundPath = null; });
         TestSoundCommand = new RelayCommand(() => Error = audio.TryPlay(SoundPath) ?? "");
+        TestNotificationCommand = new RelayCommand(() => testNotification(_original with
+        {
+            Name = Name.Trim(), Title = Title.Trim(), Message = Message.Trim(),
+            LaunchUri = string.IsNullOrWhiteSpace(LaunchUri) ? null : LaunchUri.Trim(),
+            RequiresManualAck = RequiresManualAck,
+            IconPath = IconPath, SoundPath = SoundPath
+        }));
         SaveCommand = new RelayCommand(Save);
     }
 
@@ -132,6 +139,7 @@ public sealed class ReminderEditorViewModel : ViewModelBase
     public ICommand PickSoundCommand { get; }
     public ICommand ClearSoundCommand { get; }
     public ICommand TestSoundCommand { get; }
+    public ICommand TestNotificationCommand { get; }
     public ICommand SaveCommand { get; }
 
     private void Save()

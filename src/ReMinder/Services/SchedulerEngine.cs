@@ -95,6 +95,27 @@ public sealed class SchedulerEngine : IDisposable
         return true;
     }
 
+    public bool SnoozeReminder(string id, TimeSpan duration)
+    {
+        if (!Guid.TryParse(id, out var guid) || duration <= TimeSpan.Zero) return false;
+
+        lock (_gate)
+        {
+            var config = _reminders.Find(r => r.Id == guid);
+            if (config is not { IsEnabled: true } || !_states.TryGetValue(guid, out var state)) return false;
+
+            _states[guid] = state with
+            {
+                Status = ReminderStatus.Snoozed,
+                NextTriggerUtc = _clock.GetUtcNow() + duration
+            };
+            _dirty = true;
+            Save();
+        }
+        Ticked?.Invoke(this, EventArgs.Empty);
+        return true;
+    }
+    
     /// <summary>Evaluates every reminder once.</summary>
     public void Tick()
     {

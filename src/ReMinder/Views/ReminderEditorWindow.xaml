@@ -14,6 +14,7 @@
         <StackPanel DockPanel.Dock="Bottom" Margin="24,12">
             <TextBlock Text="{Binding Error}" Foreground="#FF99A4" TextWrapping="Wrap" Margin="0,0,0,8" />
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Test Notification" Command="{Binding TestNotificationCommand}" Margin="0,0,8,0" />
                 <Button Content="Save" IsDefault="True" MinWidth="96" Command="{Binding SaveCommand}"
                         Style="{DynamicResource AccentButtonStyle}" />
                 <Button Content="Cancel" IsCancel="True" MinWidth="96" Margin="8,0,0,0" />
