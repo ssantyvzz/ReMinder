@@ -2,7 +2,7 @@ using Forms = System.Windows.Forms;
 
 namespace ReMinder.Services;
 
-public sealed class TrayIconService : IDisposable
+public sealed partial class TrayIconService : IDisposable
 {
     private readonly Forms.NotifyIcon _icon;
     private readonly Forms.ContextMenuStrip _menu = new();
@@ -72,5 +72,6 @@ public sealed class TrayIconService : IDisposable
         _icon.Dispose();
         _menu.Dispose();
         _appIcon.Dispose();
+        _badgeIcon?.Dispose();
     }
 }

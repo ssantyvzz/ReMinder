@@ -6,7 +6,7 @@ using ReMinder.Services;
 
 namespace ReMinder.ViewModels;
 
-public sealed class MainViewModel : ViewModelBase
+public sealed partial class MainViewModel : ViewModelBase
 {
     private readonly StorageService _storage;
 

@@ -44,6 +44,12 @@ public partial class MainWindow : Window
         return editor.ShowDialog() == true ? viewModel.Result : null;
     }
 
+    private void TestCard_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { DataContext: ReminderItemViewModel item })
+            TestNotification(item.Config);
+    }
+
     public void ShowSettings()
     {
         if (OwnedWindows.Count > 0) return; // one dialog at a time

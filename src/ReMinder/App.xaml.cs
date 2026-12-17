@@ -50,7 +50,11 @@ public partial class App : Application
             _toasts = new ToastNotificationService(
                 activation => Dispatcher.BeginInvoke(() => OnToastActivated(activation)));
 
-            _scheduler.Ticked += (_, _) => Dispatcher.BeginInvoke(_viewModel.RefreshStates);
+            _scheduler.Ticked += (_, _) => Dispatcher.BeginInvoke(() =>
+            {
+                _viewModel.RefreshStates();
+                _tray.SetPending(_viewModel.PendingConfirmations.Count);
+            });
             _scheduler.ReminderTriggered += (_, args) => Dispatcher.BeginInvoke(() => Alert(args.Reminder));
             _scheduler.Start();
         }

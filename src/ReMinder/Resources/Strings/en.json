@@ -96,5 +96,16 @@
   "Settings_FolderFailed": "Could not open the data folder.",
   "Theme_System": "System",
   "Theme_Dark": "Dark",
-  "Theme_Light": "Light"
+  "Theme_Light": "Light",
+  "Filter_All": "All",
+  "Filter_Pending": "Pending",
+  "Filter_Active": "Active",
+  "Filter_Paused": "Paused",
+  "Sort_Next": "Next trigger",
+  "Sort_Name": "Name",
+  "Badge_Waiting": "Needs confirmation",
+  "Badge_Snoozed": "Snoozed",
+  "Card_Test": "Test notification",
+  "Main_NoMatches": "No reminders match this filter",
+  "Tray_Waiting": "ReMinder: {0} to confirm"
 }

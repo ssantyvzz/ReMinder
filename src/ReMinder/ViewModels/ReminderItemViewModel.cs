@@ -4,7 +4,7 @@ using ReMinder.Services;
 
 namespace ReMinder.ViewModels;
 
-public sealed class ReminderItemViewModel : ViewModelBase
+public sealed partial class ReminderItemViewModel : ViewModelBase
 {
     private readonly Func<ReminderConfig, bool> _trySave;
 
@@ -34,6 +34,7 @@ public sealed class ReminderItemViewModel : ViewModelBase
     {
         Countdown = CountdownFormatter.Format(Config, state, nowUtc);
         IsWaiting = Config.IsEnabled && state?.Status == ReminderStatus.WaitingConfirmation;
+        UpdateDashboard(state);
     }
 
     public string Name => Config.Name;

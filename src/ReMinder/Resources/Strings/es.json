@@ -96,5 +96,16 @@
   "Settings_FolderFailed": "No se pudo abrir la carpeta de datos.",
   "Theme_System": "Sistema",
   "Theme_Dark": "Oscuro",
-  "Theme_Light": "Claro"
+  "Theme_Light": "Claro",
+  "Filter_All": "Todos",
+  "Filter_Pending": "Pendientes",
+  "Filter_Active": "Activos",
+  "Filter_Paused": "Pausados",
+  "Sort_Next": "Próximo disparo",
+  "Sort_Name": "Nombre",
+  "Badge_Waiting": "Pendiente de confirmar",
+  "Badge_Snoozed": "Pospuesto",
+  "Card_Test": "Probar notificación",
+  "Main_NoMatches": "Ningún recordatorio en este filtro",
+  "Tray_Waiting": "ReMinder: {0} por confirmar"
 }
