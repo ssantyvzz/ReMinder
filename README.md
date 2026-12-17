@@ -13,6 +13,7 @@ A lightweight Windows desktop reminder app, inspired by the Windows Clock app. B
 - **Manual confirmation:** the timer waits until you confirm
 - **Toast notifications** with *Confirm & Restart*, *Snooze 10 min*, custom image, `.wav` sound and launch URI
 - **System tray:** closing the window keeps reminders running
+- **Settings:** English or Spanish (applied live) and light, dark or system theme
 - **Start with Windows**, single instance, and a policy for reminders missed while the PC was off
 
 ## Screenshots

@@ -27,7 +27,7 @@ public sealed class AudioPlayerService : IDisposable
         {
             if (_disposed) return null;
             Stop();
-            if (!File.Exists(path)) return "Choose an existing .wav file first.";
+            if (!File.Exists(path)) return LocalizationService.Get("Audio_Missing");
             try
             {
                 _player = new SoundPlayer(path);
@@ -38,7 +38,7 @@ public sealed class AudioPlayerService : IDisposable
             catch (Exception ex) when (ex is IOException or InvalidOperationException
                                            or UnauthorizedAccessException or TimeoutException)
             {
-                return $"Could not play the sound: {ex.Message}";
+                return LocalizationService.Format("Audio_Failed", ex.Message);
             }
         }
     }

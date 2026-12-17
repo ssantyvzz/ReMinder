@@ -43,12 +43,12 @@ public sealed class ToastNotificationService : IDisposable
 
             if (config.RequiresManualAck)
                 builder.AddButton(new ToastButton()
-                    .SetContent("Confirm & Restart")
+                    .SetContent(LocalizationService.Get("Toast_Confirm"))
                     .AddArgument("action", "ack")
                     .SetBackgroundActivation());
 
             builder.AddButton(new ToastButton()
-                .SetContent("Snooze 10 min")
+                .SetContent(LocalizationService.Get("Toast_Snooze"))
                 .AddArgument("action", "snooze")
                 .AddArgument("minutes", 10)
                 .SetBackgroundActivation());

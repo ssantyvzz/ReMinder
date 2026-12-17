@@ -10,23 +10,36 @@ public sealed class TrayIconService : IDisposable
 
     public TrayIconService(Action open, Action exit,
         Func<IReadOnlyList<(Guid Id, string Name)>> pending, Action<Guid> confirm,
-        Func<bool> isStartupEnabled, Action toggleStartup)
+        Func<bool> isStartupEnabled, Action toggleStartup, Action openSettings)
     {
-        _menu.Items.Add("Open ReMinder", null, (_, _) => open());
-        var confirmMenu = new Forms.ToolStripMenuItem("Confirm pending");
+        var openItem = _menu.Items.Add(string.Empty, null, (_, _) => open());
+        var confirmMenu = new Forms.ToolStripMenuItem();
         _menu.Items.Add(confirmMenu);
-        var startup = new Forms.ToolStripMenuItem("Start with Windows", null, (_, _) => toggleStartup());
+        var startup = new Forms.ToolStripMenuItem(string.Empty, null, (_, _) => toggleStartup());
         _menu.Items.Add(startup);
+        var settingsItem = _menu.Items.Add(string.Empty, null, (_, _) => openSettings());
         _menu.Items.Add(new Forms.ToolStripSeparator());
+        var exitItem = _menu.Items.Add(string.Empty, null, (_, _) => exit());
+
+        void Translate()
+        {
+            openItem.Text = LocalizationService.Get("Tray_Open");
+            confirmMenu.Text = LocalizationService.Get("Tray_Pending");
+            startup.Text = LocalizationService.Get("Settings_Startup");
+            settingsItem.Text = LocalizationService.Get("Tray_Settings");
+            exitItem.Text = LocalizationService.Get("Tray_Exit");
+        }
+        Translate();
+
         _menu.Opening += (_, _) =>
         {
+            Translate(); // the language may have changed since the last time
             startup.Checked = isStartupEnabled(); // always read from the registry
             confirmMenu.DropDownItems.Clear();
             foreach (var (id, name) in pending())
                 confirmMenu.DropDownItems.Add(name.Replace("&", "&&"), null, (_, _) => confirm(id));
             confirmMenu.Enabled = confirmMenu.DropDownItems.Count > 0;
         };
-        _menu.Items.Add("Exit", null, (_, _) => exit());
 
         _icon = new Forms.NotifyIcon
         {

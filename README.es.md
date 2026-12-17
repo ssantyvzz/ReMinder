@@ -11,8 +11,9 @@ Aplicación ligera de recordatorios para escritorio Windows, inspirada en la app
 - **Semanal** o cada *N* semanas, en el día y la hora elegidos
 - **Fecha y hora de inicio opcionales** (`StartAt`); fijan el ciclo semanal
 - **Confirmación manual:** el temporizador espera a que confirmes
-- **Notificaciones Toast** con *Confirm & Restart*, *Snooze 10 min*, imagen, sonido `.wav` y URI de lanzamiento
+- **Notificaciones Toast** con *Confirmar y reiniciar*, *Posponer 10 min*, imagen, sonido `.wav` y URI de lanzamiento
 - **Bandeja del sistema:** al cerrar la ventana los recordatorios siguen activos
+- **Ajustes:** inglés o español (se aplica al instante) y tema claro, oscuro o del sistema
 - **Inicio con Windows**, instancia única y política para avisos perdidos con el equipo apagado
 
 ## Capturas de pantalla

@@ -1,14 +1,15 @@
 using System.Windows;
+using System.Windows.Markup;
+using ReMinder.Services;
 
 namespace ReMinder.Views;
 
 public partial class ReminderEditorWindow : Window
 {
-    public ReminderEditorWindow() => InitializeComponent();
-
-    protected override void OnSourceInitialized(EventArgs e)
+    public ReminderEditorWindow()
     {
-        base.OnSourceInitialized(e);
-        DarkTitleBar.Apply(this);
+        InitializeComponent();
+        // Formats the DatePicker in the app language
+        Language = XmlLanguage.GetLanguage(LocalizationService.Instance.Culture.IetfLanguageTag);
     }
 }

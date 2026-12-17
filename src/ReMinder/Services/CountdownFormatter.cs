@@ -6,20 +6,20 @@ public static class CountdownFormatter
 {
     public static string Format(ReminderConfig config, ReminderState? state, DateTimeOffset nowUtc)
     {
-        if (!config.IsEnabled) return "Paused";
-        if (state?.Status == ReminderStatus.WaitingConfirmation) return "Waiting for confirmation";
-        if (state?.NextTriggerUtc is not { } next) return "Not scheduled";
+        if (!config.IsEnabled) return LocalizationService.Get("Status_Paused");
+        if (state?.Status == ReminderStatus.WaitingConfirmation) return LocalizationService.Get("Status_Waiting");
+        if (state?.NextTriggerUtc is not { } next) return LocalizationService.Get("Status_NotScheduled");
 
         // Round up so it never shows 0 before firing
         var left = TimeSpan.FromSeconds(Math.Max(0, Math.Ceiling((next - nowUtc).TotalSeconds)));
 
         if (state.Status == ReminderStatus.Snoozed)
-            return $"Snoozed • Next in {(int)left.TotalMinutes:00}:{left.Seconds:00}";
+            return LocalizationService.Format("Status_Snoozed", (int)left.TotalMinutes, left.Seconds);
         if (config.StartAt is { } start && start > nowUtc)
-            return $"Starts on {start.ToLocalTime():dd/MM/yyyy HH:mm}";
+            return LocalizationService.Format("Status_Starts", start.ToLocalTime().DateTime);
 
         return left.TotalDays >= 1
-            ? $"Next in {left.Days}d {left.Hours:00}h {left.Minutes:00}m"
-            : $"Next in {left.Hours:00}h {left.Minutes:00}m {left.Seconds:00}s";
+            ? LocalizationService.Format("Status_NextDays", left.Days, left.Hours, left.Minutes)
+            : LocalizationService.Format("Status_Next", left.Hours, left.Minutes, left.Seconds);
     }
 }

@@ -33,16 +33,20 @@ public partial class App : Application
             }
             var storage = new StorageService();
             storage.Initialize();
+            var settings = storage.LoadSettings();
+            LocalizationService.Instance.SetLanguage(settings.Language); // before any view exists
+            ThemeService.Apply(settings.Theme);
             _scheduler = new SchedulerEngine(storage);
-            _viewModel = new MainViewModel(storage, _scheduler, _startup);
-            _window = new MainWindow(_viewModel)
+            _viewModel = new MainViewModel(storage, _scheduler, _startup, settings);
+            _window = new MainWindow(_viewModel, storage)
             {
                 TestNotification = reminder => Alert(reminder, isTest: true)
             };
             _tray = new TrayIconService(ShowMainWindow, ExitApplication,
                 () => _viewModel.PendingConfirmations, _viewModel.Confirmed,
                 () => _viewModel.StartWithWindows,
-                () => _viewModel.StartWithWindows = !_viewModel.StartWithWindows);
+                () => _viewModel.StartWithWindows = !_viewModel.StartWithWindows,
+                OpenSettings);
             _toasts = new ToastNotificationService(
                 activation => Dispatcher.BeginInvoke(() => OnToastActivated(activation)));
 
@@ -52,7 +56,7 @@ public partial class App : Application
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            MessageBox.Show($"ReMinder could not start:\n{ex.Message}", "ReMinder",
+            MessageBox.Show(LocalizationService.Format("App_StartFailed", ex.Message), "ReMinder",
                 MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(1);
             return;
@@ -91,6 +95,12 @@ public partial class App : Application
     }
 
     private void ShowMainWindow() => _window?.BringToFront();
+
+    private void OpenSettings()
+    {
+        ShowMainWindow();
+        _window?.ShowSettings();
+    }
 
     private void ExitApplication()
     {

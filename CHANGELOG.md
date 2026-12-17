@@ -3,6 +3,13 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+### Added
+- Settings window: language, theme, start with Windows, data folder, version, manual save and reload
+- English and Spanish interface, switched live and remembered in `settings.json`
+- Light, dark and system themes
+
+### Changed
+- The start with Windows switch moved from the main header to Settings
 
 ## [1.0.0] - 2026-12-17
 ### Added

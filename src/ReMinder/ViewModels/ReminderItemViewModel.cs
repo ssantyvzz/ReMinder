@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Windows.Input;
 using ReMinder.Models;
 using ReMinder.Services;
@@ -39,7 +38,14 @@ public sealed class ReminderItemViewModel : ViewModelBase
 
     public string Name => Config.Name;
     public string Title => Config.Title;
-    public string Recurrence => Describe(Config);
+    public string Recurrence => RecurrenceFormatter.Format(Config);
+    public string ToggleName => $"{LocalizationService.Get("Card_Toggle")}: {Config.Name}";
+
+    public void RefreshLanguage()
+    {
+        OnPropertyChanged(nameof(Recurrence));
+        OnPropertyChanged(nameof(ToggleName));
+    }
 
     public bool IsEnabled
     {
@@ -51,24 +57,5 @@ public sealed class ReminderItemViewModel : ViewModelBase
             if (_trySave(updated)) Config = updated;
             OnPropertyChanged(); // also reverts the switch when saving fails
         }
-    }
-
-    private static string Describe(ReminderConfig c)
-    {
-        var time = c.TimeOfDay.ToString("HH:mm", CultureInfo.InvariantCulture);
-        var hours = (int)c.Interval.TotalHours;
-        var minutes = c.Interval.Minutes;
-        var text = c.ScheduleType switch
-        {
-            ScheduleType.HourlyAtMinute => $"Every hour at :{c.MinuteOfHour:00}",
-            ScheduleType.DailyAtTime => $"Daily at {time}",
-            ScheduleType.Interval when hours == 0 => $"Every {minutes}m",
-            ScheduleType.Interval when minutes == 0 => $"Every {hours}h",
-            ScheduleType.Interval => $"Every {hours}h {minutes}m",
-            ScheduleType.Weekly when c.WeekInterval == 1 => $"Every week on {c.DayOfWeek} at {time}",
-            ScheduleType.Weekly => $"Every {c.WeekInterval} weeks on {c.DayOfWeek} at {time}",
-            _ => "Unknown schedule"
-        };
-        return c.RequiresManualAck ? $"{text} • Manual Confirmation" : text;
     }
 }

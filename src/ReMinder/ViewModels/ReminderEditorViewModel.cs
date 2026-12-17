@@ -42,10 +42,10 @@ public sealed class ReminderEditorViewModel : ViewModelBase
         (StartHour, StartMinute) = (start?.Hour ?? 9, start?.Minute ?? 0);
 
         PickIconCommand = new RelayCommand(() =>
-            IconPath = pickFile("Images (*.png;*.jpg;*.ico)|*.png;*.jpg;*.ico") ?? IconPath);
+            IconPath = pickFile($"{LocalizationService.Get("Editor_ImageFilter")} (*.png;*.jpg;*.ico)|*.png;*.jpg;*.ico") ?? IconPath);
         ClearIconCommand = new RelayCommand(() => IconPath = null);
         PickSoundCommand = new RelayCommand(() =>
-            SoundPath = pickFile("WAV audio (*.wav)|*.wav") ?? SoundPath);
+            SoundPath = pickFile($"{LocalizationService.Get("Editor_SoundFilter")} (*.wav)|*.wav") ?? SoundPath);
         ClearSoundCommand = new RelayCommand(() => { audio.Stop(); SoundPath = null; });
         TestSoundCommand = new RelayCommand(() => Error = audio.TryPlay(SoundPath) ?? "");
         TestNotificationCommand = new RelayCommand(() => testNotification(_original with
@@ -62,7 +62,7 @@ public sealed class ReminderEditorViewModel : ViewModelBase
     public ReminderConfig? Result { get; private set; }
 
     public bool IsNew { get; }
-    public string WindowTitle => IsNew ? "New reminder" : "Edit reminder";
+    public string WindowTitle => LocalizationService.Get(IsNew ? "Editor_New" : "Editor_Edit");
 
     public string Name { get; set; }
     public string Title { get; set; }
@@ -113,25 +113,29 @@ public sealed class ReminderEditorViewModel : ViewModelBase
         set { if (Set(ref _soundPath, value)) OnPropertyChanged(nameof(SoundName)); }
     }
 
-    public string IconName => Path.GetFileName(IconPath) is { Length: > 0 } n ? n : "No image";
-    public string SoundName => Path.GetFileName(SoundPath) is { Length: > 0 } n ? n : "No sound";
+    public string IconName => Path.GetFileName(IconPath) is { Length: > 0 } n ? n : LocalizationService.Get("Editor_NoImage");
+    public string SoundName => Path.GetFileName(SoundPath) is { Length: > 0 } n ? n : LocalizationService.Get("Editor_NoSound");
 
     public string Error { get => _error; private set => Set(ref _error, value); }
 
     public IReadOnlyList<int> Hours { get; } = Enumerable.Range(0, 24).ToList();
     public IReadOnlyList<int> Minutes { get; } = Enumerable.Range(0, 60).ToList();
-    public IReadOnlyList<DayOfWeek> Days { get; } = Enum.GetValues<DayOfWeek>();
+    public IReadOnlyList<Option<DayOfWeek>> Days { get; } = Enum.GetValues<DayOfWeek>().Select(day =>
+    {
+        var culture = LocalizationService.Instance.Culture;
+        return new Option<DayOfWeek>(day, culture.TextInfo.ToTitleCase(culture.DateTimeFormat.GetDayName(day)));
+    }).ToList();
     public IReadOnlyList<Option<ScheduleType>> ScheduleTypes { get; } =
     [
-        new(ScheduleType.HourlyAtMinute, "Hourly at a minute"),
-        new(ScheduleType.DailyAtTime, "Daily at a time"),
-        new(ScheduleType.Interval, "Interval"),
-        new(ScheduleType.Weekly, "Weekly")
+        new(ScheduleType.HourlyAtMinute, LocalizationService.Get("Schedule_Hourly")),
+        new(ScheduleType.DailyAtTime, LocalizationService.Get("Schedule_Daily")),
+        new(ScheduleType.Interval, LocalizationService.Get("Schedule_Interval")),
+        new(ScheduleType.Weekly, LocalizationService.Get("Schedule_Weekly"))
     ];
     public IReadOnlyList<Option<MissedPolicy>> MissedPolicies { get; } =
     [
-        new(MissedPolicy.FireImmediately, "Trigger immediately"),
-        new(MissedPolicy.SkipToNext, "Skip to next occurrence")
+        new(MissedPolicy.FireImmediately, LocalizationService.Get("Missed_Fire")),
+        new(MissedPolicy.SkipToNext, LocalizationService.Get("Missed_Skip"))
     ];
 
     public ICommand PickIconCommand { get; }
@@ -148,24 +152,24 @@ public sealed class ReminderEditorViewModel : ViewModelBase
         var weeks = _original.WeekInterval;
         var uri = LaunchUri.Trim();
 
-        if (string.IsNullOrWhiteSpace(Name)) { Error = "Enter a name."; return; }
+        if (string.IsNullOrWhiteSpace(Name)) { Error = LocalizationService.Get("Validation_Name"); return; }
         if (IsInterval)
         {
             if (!int.TryParse(IntervalHours, out var h) || h is < 0 or > 999 ||
                 !int.TryParse(IntervalMinutes, out var m) || m is < 0 or > 59)
-            { Error = "Hours must be 0–999 and minutes 0–59."; return; }
-            if (h == 0 && m == 0) { Error = "The interval must be at least 1 minute."; return; }
+            { Error = LocalizationService.Get("Validation_Interval"); return; }
+            if (h == 0 && m == 0) { Error = LocalizationService.Get("Validation_IntervalZero"); return; }
             interval = new TimeSpan(h, m, 0);
         }
         if (IsWeekly && (!int.TryParse(WeekInterval, out weeks) || weeks is < 1 or > 52))
-        { Error = "Weeks must be between 1 and 52."; return; }
+        { Error = LocalizationService.Get("Validation_Weeks"); return; }
         if (uri.Length > 0 && !Uri.TryCreate(uri, UriKind.Absolute, out _))
-        { Error = "The launch URI is not valid."; return; }
+        { Error = LocalizationService.Get("Validation_Uri"); return; }
 
         DateTimeOffset? startAt = null;
         if (HasStartAt)
         {
-            if (StartDate is not { } date) { Error = "Choose a start date."; return; }
+            if (StartDate is not { } date) { Error = LocalizationService.Get("Validation_StartDate"); return; }
             var local = date.Date.AddHours(StartHour).AddMinutes(StartMinute);
             if (TimeZoneInfo.Local.IsInvalidTime(local)) local = local.AddHours(1); // skipped by DST
             startAt = new DateTimeOffset(local);
