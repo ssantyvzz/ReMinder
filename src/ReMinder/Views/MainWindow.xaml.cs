@@ -22,6 +22,7 @@ public partial class MainWindow : Window
         viewModel.ShowError = message => MessageBox.Show(this, message, "ReMinder",
             MessageBoxButton.OK, MessageBoxImage.Error);
         DataContext = viewModel;
+        Activated += (_, _) => viewModel.RefreshStartup();
     }
 
     private ReminderConfig? ShowEditor(ReminderConfig? config)

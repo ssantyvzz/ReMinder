@@ -9,7 +9,12 @@
     <UseWindowsForms>true</UseWindowsForms>
     <RootNamespace>ReMinder</RootNamespace>
     <AssemblyName>ReMinder</AssemblyName>
+    <Version>1.0.0</Version>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
   </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Assets\app.ico" />
+  </ItemGroup>
   <ItemGroup>
     <!-- Avoid Application/MessageBox ambiguity between WPF and WinForms -->
     <Using Remove="System.Windows.Forms" />

@@ -12,8 +12,11 @@ public sealed class MainViewModel : ViewModelBase
 
     private readonly SchedulerEngine _scheduler;
 
-    public MainViewModel(StorageService storage, SchedulerEngine scheduler)
+    private readonly StartupManagerService _startup;
+
+    public MainViewModel(StorageService storage, SchedulerEngine scheduler, StartupManagerService startup)
     {
+        _startup = startup;
         _storage = storage;
         _scheduler = scheduler;
         Reminders = new(storage.LoadReminders().Select(CreateItem));
@@ -38,6 +41,18 @@ public sealed class MainViewModel : ViewModelBase
         var now = DateTimeOffset.UtcNow;
         foreach (var item in Reminders) item.Refresh(_scheduler.GetState(item.Config.Id), now);
     }
+
+    public bool StartWithWindows
+    {
+        get => _startup.IsEnabled;
+        set
+        {
+            if (!_startup.TrySetEnabled(value)) ShowError("Could not change the startup setting.");
+            OnPropertyChanged();
+        }
+    }
+
+public void RefreshStartup() => OnPropertyChanged(nameof(StartWithWindows));
 
     public IReadOnlyList<(Guid Id, string Name)> PendingConfirmations =>
         Reminders.Where(r => r.IsWaiting).Select(r => (r.Config.Id, r.Name)).ToList();

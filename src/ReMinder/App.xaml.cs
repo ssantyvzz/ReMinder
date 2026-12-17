@@ -11,6 +11,7 @@ namespace ReMinder;
 public partial class App : Application
 {
     private readonly AudioPlayerService _audio = new();
+    private readonly StartupManagerService _startup = new();
     private SingleInstanceService? _instance;
     private TrayIconService? _tray;
     private ToastNotificationService? _toasts;
@@ -33,13 +34,15 @@ public partial class App : Application
             var storage = new StorageService();
             storage.Initialize();
             _scheduler = new SchedulerEngine(storage);
-            _viewModel = new MainViewModel(storage, _scheduler);
+            _viewModel = new MainViewModel(storage, _scheduler, _startup);
             _window = new MainWindow(_viewModel)
             {
                 TestNotification = reminder => Alert(reminder, isTest: true)
             };
             _tray = new TrayIconService(ShowMainWindow, ExitApplication,
-                () => _viewModel.PendingConfirmations, _viewModel.Confirmed);
+                () => _viewModel.PendingConfirmations, _viewModel.Confirmed,
+                () => _viewModel.StartWithWindows,
+                () => _viewModel.StartWithWindows = !_viewModel.StartWithWindows);
             _toasts = new ToastNotificationService(
                 activation => Dispatcher.BeginInvoke(() => OnToastActivated(activation)));
 
@@ -58,7 +61,8 @@ public partial class App : Application
         _instance.Listen(() => Dispatcher.BeginInvoke(ShowMainWindow));
 
         // When a toast click launched the app, stay in the tray unless the action needs the window
-        if (!ToastNotificationManagerCompat.WasCurrentProcessToastActivated()) _window.Show();
+        if (!ToastNotificationManagerCompat.WasCurrentProcessToastActivated()
+            && !e.Args.Contains(StartupManagerService.StartupArgument)) _window.Show();
     }
 
     private void Alert(ReminderConfig reminder, bool isTest = false)
