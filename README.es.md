@@ -1,0 +1,44 @@
+# ReMinder
+
+[English](README.md)
+
+Aplicación ligera de recordatorios para escritorio Windows, inspirada en la app Reloj de Windows. Creada con C#, .NET 10 y WPF.
+
+## Características
+- **Cada hora** en un minuto concreto (p. ej. al minuto :39)
+- **Diaria** a una hora fija
+- **Intervalo** en horas y minutos
+- **Semanal** o cada *N* semanas, en el día y la hora elegidos
+- **Fecha y hora de inicio opcionales** (`StartAt`); fijan el ciclo semanal
+- **Confirmación manual:** el temporizador espera a que confirmes
+- **Notificaciones Toast** con *Confirm & Restart*, *Snooze 10 min*, imagen, sonido `.wav` y URI de lanzamiento
+- **Bandeja del sistema:** al cerrar la ventana los recordatorios siguen activos
+- **Inicio con Windows**, instancia única y política para avisos perdidos con el equipo apagado
+
+## Capturas de pantalla
+_Próximamente: panel principal, editor y notificación._
+
+## Requisitos
+- Windows 10 (versión 1809 o posterior) o Windows 11
+- SDK de .NET 10 para compilar. El ejecutable publicado es autocontenido.
+
+## Compilar y ejecutar
+```powershell
+git clone <url-del-repositorio>
+cd <carpeta-del-repositorio>
+dotnet run --project src/ReMinder/ReMinder.csproj
+```
+
+## Publicar
+```powershell
+dotnet publish src/ReMinder/ReMinder.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o publish
+```
+
+## Datos
+Los recordatorios y su estado se guardan en `%LocalAppData%\ReMinder\`.
+
+## Contribuir
+Consulta [CONTRIBUTING.md](CONTRIBUTING.md) y [CHANGELOG.md](CHANGELOG.md).
+
+## Licencia
+[MIT](LICENSE)

@@ -1,1 +1,44 @@
 # ReMinder
+
+[Español](README.es.md)
+
+A lightweight Windows desktop reminder app, inspired by the Windows Clock app. Built with C#, .NET 10 and WPF.
+
+## Features
+- **Hourly** at a given minute (e.g. every hour at :39)
+- **Daily** at a fixed time
+- **Interval** in hours and minutes
+- **Weekly** or every *N* weeks, on a chosen day and time
+- **Optional start date and time** (`StartAt`); it anchors the weekly cycle
+- **Manual confirmation:** the timer waits until you confirm
+- **Toast notifications** with *Confirm & Restart*, *Snooze 10 min*, custom image, `.wav` sound and launch URI
+- **System tray:** closing the window keeps reminders running
+- **Start with Windows**, single instance, and a policy for reminders missed while the PC was off
+
+## Screenshots
+_Coming soon: dashboard, editor and toast notification._
+
+## Requirements
+- Windows 10 (version 1809 or later) or Windows 11
+- .NET 10 SDK to build. The released executable is self-contained.
+
+## Build and run
+```powershell
+git clone <repository-url>
+cd <repository-folder>
+dotnet run --project src/ReMinder/ReMinder.csproj
+```
+
+## Publish
+```powershell
+dotnet publish src/ReMinder/ReMinder.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o publish
+```
+
+## Data
+Reminders and state are saved in `%LocalAppData%\ReMinder\`.
+
+## Contributing
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md).
+
+## License
+[MIT](LICENSE)
