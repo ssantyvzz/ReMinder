@@ -220,7 +220,12 @@ public sealed class SchedulerEngine : IDisposable
         using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
         try
         {
-            while (await timer.WaitForNextTickAsync(token).ConfigureAwait(false)) Tick();
+            while (await timer.WaitForNextTickAsync(token).ConfigureAwait(false))
+            {
+                // A bad reminder (e.g. hand-edited JSON) must not stop the loop for good
+                try { Tick(); }
+                catch (Exception ex) { Debug.WriteLine($"Scheduler tick failed: {ex.Message}"); }
+            }
         }
         catch (OperationCanceledException)
         {
