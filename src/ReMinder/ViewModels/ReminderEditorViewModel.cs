@@ -48,7 +48,7 @@ public sealed class ReminderEditorViewModel : ViewModelBase
         (_startHour, _startMinute) = (start?.Hour ?? 9, start?.Minute ?? 0);
 
         PickIconCommand = new RelayCommand(() =>
-            IconPath = pickFile($"{LocalizationService.Get("Editor_ImageFilter")} (*.png;*.jpg;*.ico)|*.png;*.jpg;*.ico") ?? IconPath);
+            IconPath = pickFile($"{LocalizationService.Get("Editor_ImageFilter")} (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg") ?? IconPath);
         ClearIconCommand = new RelayCommand(() => IconPath = null);
         PickSoundCommand = new RelayCommand(() =>
             SoundPath = pickFile($"{LocalizationService.Get("Editor_SoundFilter")} (*.wav)|*.wav") ?? SoundPath);
