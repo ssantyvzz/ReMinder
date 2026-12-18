@@ -2,97 +2,117 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:views="clr-namespace:ReMinder.Views"
-        Title="{Binding WindowTitle}" Width="500" Height="640" MinWidth="440" MinHeight="420"
-        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
-        FontFamily="Segoe UI Variable, Segoe UI">
+        Title="{Binding WindowTitle}" Width="500" Height="680" MinWidth="440" MinHeight="480"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" FontFamily="Segoe UI Variable, Segoe UI">
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="Show" />
         <Style x:Key="Label" TargetType="TextBlock">
             <Setter Property="Margin" Value="0,14,0,4" />
         </Style>
+        <Style x:Key="Error" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Margin" Value="0,4,0,0" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+            <Style.Triggers>
+                <Trigger Property="Text" Value="">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="Chip" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Margin" Value="0,0,6,6" />
+            <Setter Property="Padding" Value="10,4" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
     </Window.Resources>
     <DockPanel>
+        <WrapPanel DockPanel.Dock="Top" Margin="24,16,18,0">
+            <Button Content="{views:Loc Preset_Hourly}" Command="{Binding HourlyPresetCommand}" Style="{StaticResource Chip}" />
+            <Button Content="{views:Loc Preset_30m}" Command="{Binding HalfHourPresetCommand}" Style="{StaticResource Chip}" />
+            <Button Content="{views:Loc Preset_Daily}" Command="{Binding DailyPresetCommand}" Style="{StaticResource Chip}" />
+            <Button Content="{views:Loc Preset_Weekly}" Command="{Binding WeeklyPresetCommand}" Style="{StaticResource Chip}" />
+            <Button Content="{views:Loc Preset_Biweekly}" Command="{Binding BiweeklyPresetCommand}" Style="{StaticResource Chip}" />
+        </WrapPanel>
         <StackPanel DockPanel.Dock="Bottom" Margin="24,12">
-            <TextBlock Text="{Binding Error}" Foreground="{DynamicResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" Margin="0,0,0,8" />
+            <Border Padding="12,10" Margin="0,0,0,12" CornerRadius="8" BorderThickness="1"
+                    Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
+                <StackPanel>
+                    <TextBlock Text="{Binding Summary}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding NextText}" FontSize="12" Margin="0,4,0,0" TextWrapping="Wrap"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+            </Border>
+            <TextBlock Text="{Binding Error}" Style="{StaticResource Error}" />
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Content="{views:Loc Editor_TestNotification}" Command="{Binding TestNotificationCommand}" Margin="0,0,8,0" />
-                <Button Content="{views:Loc Common_Save}" IsDefault="True" MinWidth="96" Command="{Binding SaveCommand}"
-                        Style="{DynamicResource AccentButtonStyle}" />
+                <Button Content="{views:Loc Common_Save}" IsDefault="True" IsEnabled="{Binding IsValid}" MinWidth="96"
+                        Command="{Binding SaveCommand}" Style="{DynamicResource AccentButtonStyle}" />
                 <Button Content="{views:Loc Common_Cancel}" IsCancel="True" MinWidth="96" Margin="8,0,0,0" />
             </StackPanel>
         </StackPanel>
         <ScrollViewer VerticalScrollBarVisibility="Auto">
-            <StackPanel Margin="24,4,24,12">
+            <StackPanel Margin="24,0,24,12">
                 <TextBlock Text="{views:Loc Editor_Name}" Style="{StaticResource Label}" />
                 <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Text="{Binding NameError}" Style="{StaticResource Error}" />
                 <TextBlock Text="{views:Loc Editor_Title}" Style="{StaticResource Label}" />
                 <TextBox Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" />
                 <TextBlock Text="{views:Loc Editor_Message}" Style="{StaticResource Label}" />
-                <TextBox Text="{Binding Message, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True"
-                         TextWrapping="Wrap" MinHeight="64" />
+                <TextBox Text="{Binding Message, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64" />
                 <TextBlock Text="{views:Loc Editor_Uri}" Style="{StaticResource Label}" />
-                <TextBox Text="{Binding LaunchUri, UpdateSourceTrigger=PropertyChanged}"
-                         ToolTip="discord://-/channels/{ServerId}/{ChannelId}" />
-
+                <TextBox Text="{Binding LaunchUri, UpdateSourceTrigger=PropertyChanged}" ToolTip="discord://-/channels/{ServerId}/{ChannelId}" />
+                <TextBlock Text="{Binding UriError}" Style="{StaticResource Error}" />
                 <TextBlock Text="{views:Loc Editor_Repeats}" Style="{StaticResource Label}" />
-                <ComboBox ItemsSource="{Binding ScheduleTypes}" DisplayMemberPath="Label"
-                          SelectedValuePath="Value" SelectedValue="{Binding ScheduleType}" />
-
+                <ComboBox ItemsSource="{Binding ScheduleTypes}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding ScheduleType}" />
                 <StackPanel Visibility="{Binding IsHourly, Converter={StaticResource Show}}">
                     <TextBlock Text="{views:Loc Editor_MinuteOfHour}" Style="{StaticResource Label}" />
-                    <ComboBox ItemsSource="{Binding Minutes}" SelectedItem="{Binding MinuteOfHour}" ItemStringFormat="00" />
+                    <views:Spinner Value="{Binding MinuteOfHour}" Maximum="59" LargeStep="5" HorizontalAlignment="Left" />
                 </StackPanel>
                 <StackPanel Visibility="{Binding IsInterval, Converter={StaticResource Show}}">
                     <TextBlock Text="{views:Loc Editor_Every}" Style="{StaticResource Label}" />
                     <UniformGrid Columns="2">
-                        <TextBox Text="{Binding IntervalHours, UpdateSourceTrigger=PropertyChanged}"
-                                 AutomationProperties.Name="{views:Loc Editor_Hours}" Margin="0,0,4,0" />
-                        <TextBox Text="{Binding IntervalMinutes, UpdateSourceTrigger=PropertyChanged}"
-                                 AutomationProperties.Name="{views:Loc Editor_Minutes}" Margin="4,0,0,0" />
+                        <TextBox Text="{Binding IntervalHours, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{views:Loc Editor_Hours}" Margin="0,0,4,0" />
+                        <TextBox Text="{Binding IntervalMinutes, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{views:Loc Editor_Minutes}" Margin="4,0,0,0" />
                     </UniformGrid>
+                    <TextBlock Text="{Binding IntervalError}" Style="{StaticResource Error}" />
                 </StackPanel>
                 <StackPanel Visibility="{Binding IsWeekly, Converter={StaticResource Show}}">
                     <TextBlock Text="{views:Loc Editor_Weeks}" Style="{StaticResource Label}" />
                     <TextBox Text="{Binding WeekInterval, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Text="{Binding WeeksError}" Style="{StaticResource Error}" />
                     <TextBlock Text="{views:Loc Editor_Day}" Style="{StaticResource Label}" />
-                    <ComboBox ItemsSource="{Binding Days}" DisplayMemberPath="Label"
-                              SelectedValuePath="Value" SelectedValue="{Binding DayOfWeek}" />
+                    <ComboBox ItemsSource="{Binding Days}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding DayOfWeek}" />
                 </StackPanel>
                 <StackPanel Visibility="{Binding HasTime, Converter={StaticResource Show}}">
                     <TextBlock Text="{views:Loc Editor_Time}" Style="{StaticResource Label}" />
-                    <UniformGrid Columns="2">
-                        <ComboBox ItemsSource="{Binding Hours}" SelectedItem="{Binding Hour}" ItemStringFormat="00"
-                                  AutomationProperties.Name="{views:Loc Editor_Hour}" Margin="0,0,4,0" />
-                        <ComboBox ItemsSource="{Binding Minutes}" SelectedItem="{Binding Minute}" ItemStringFormat="00"
-                                  AutomationProperties.Name="{views:Loc Editor_Minute}" Margin="4,0,0,0" />
-                    </UniformGrid>
+                    <StackPanel Orientation="Horizontal">
+                        <views:Spinner Value="{Binding Hour}" Maximum="23" LargeStep="3" />
+                        <TextBlock Text=":" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center" Margin="8,0" />
+                        <views:Spinner Value="{Binding Minute}" Maximum="59" LargeStep="5" />
+                    </StackPanel>
                 </StackPanel>
-
-                <CheckBox x:Name="StartToggle" IsChecked="{Binding HasStartAt}" Content="{views:Loc Editor_StartAt}"
-                          Margin="0,16,0,0" />
-                <StackPanel Visibility="{Binding IsChecked, ElementName=StartToggle, Converter={StaticResource Show}}">
+                <CheckBox IsChecked="{Binding HasStartAt}" Content="{views:Loc Editor_StartAt}" Margin="0,16,0,0" />
+                <StackPanel Visibility="{Binding HasStartAt, Converter={StaticResource Show}}">
                     <DatePicker SelectedDate="{Binding StartDate}" AutomationProperties.Name="{views:Loc Editor_StartDate}" Margin="0,8" />
-                    <UniformGrid Columns="2">
-                        <ComboBox ItemsSource="{Binding Hours}" SelectedItem="{Binding StartHour}" ItemStringFormat="00"
-                                  AutomationProperties.Name="{views:Loc Editor_Hour}" Margin="0,0,4,0" />
-                        <ComboBox ItemsSource="{Binding Minutes}" SelectedItem="{Binding StartMinute}" ItemStringFormat="00"
-                                  AutomationProperties.Name="{views:Loc Editor_Minute}" Margin="4,0,0,0" />
-                    </UniformGrid>
+                    <StackPanel Orientation="Horizontal">
+                        <views:Spinner Value="{Binding StartHour}" Maximum="23" LargeStep="3" />
+                        <TextBlock Text=":" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center" Margin="8,0" />
+                        <views:Spinner Value="{Binding StartMinute}" Maximum="59" LargeStep="5" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding StartError}" Style="{StaticResource Error}" />
                 </StackPanel>
-
                 <CheckBox IsChecked="{Binding RequiresManualAck}" Margin="0,16,0,0">
                     <TextBlock Text="{views:Loc Editor_ManualAck}" TextWrapping="Wrap" />
                 </CheckBox>
                 <TextBlock Text="{views:Loc Editor_Missed}" Style="{StaticResource Label}" />
-                <ComboBox ItemsSource="{Binding MissedPolicies}" DisplayMemberPath="Label"
-                          SelectedValuePath="Value" SelectedValue="{Binding MissedPolicy}" />
-
+                <ComboBox ItemsSource="{Binding MissedPolicies}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding MissedPolicy}" />
                 <TextBlock Text="{views:Loc Editor_Image}" Style="{StaticResource Label}" />
                 <DockPanel>
                     <Button DockPanel.Dock="Right" Content="{views:Loc Editor_Clear}" Command="{Binding ClearIconCommand}" Margin="8,0,0,0" />
                     <Button DockPanel.Dock="Right" Content="{views:Loc Editor_Browse}" Command="{Binding PickIconCommand}" />
-                    <TextBlock Text="{Binding IconName}" ToolTip="{Binding IconPath}" VerticalAlignment="Center"
-                               TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
+                    <TextBlock Text="{Binding IconName}" ToolTip="{Binding IconPath}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
                 </DockPanel>
                 <TextBlock Text="{views:Loc Editor_Sound}" Style="{StaticResource Label}" />
                 <TextBlock Text="{Binding SoundName}" ToolTip="{Binding SoundPath}" TextTrimming="CharacterEllipsis" />

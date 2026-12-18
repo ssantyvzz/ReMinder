@@ -107,5 +107,13 @@
   "Badge_Snoozed": "Snoozed",
   "Card_Test": "Test notification",
   "Main_NoMatches": "No reminders match this filter",
-  "Tray_Waiting": "ReMinder: {0} to confirm"
+  "Tray_Waiting": "ReMinder: {0} to confirm",
+  "Preset_Hourly": "Every hour",
+  "Preset_30m": "Every 30 min",
+  "Preset_Daily": "Daily 09:00",
+  "Preset_Weekly": "Weekly (Mon 09:00)",
+  "Preset_Biweekly": "Bi-weekly (Mon 09:00)",
+  "Preview_Next": "Next alert if you save now: {0:f}",
+  "Preview_Unchanged": "The schedule is unchanged: the current countdown continues.",
+  "Preview_Invalid": "Fix the highlighted fields to see the schedule."
 }

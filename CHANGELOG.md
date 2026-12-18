@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - English and Spanish interface, switched live and remembered in `settings.json`
 - Light, dark and system themes
 - Dashboard filters and sorting, clearer card states and a tray indicator for pending confirmations
+- Reminder editor: standard quick presets, live schedule preview with next trigger time, inline validation and large time spinners
 
 ### Changed
 - The start with Windows switch moved from the main header to Settings

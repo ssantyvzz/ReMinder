@@ -1,4 +1,5 @@
 using System.IO;
+using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using ReMinder.Models;
 using ReMinder.Services;
@@ -11,35 +12,40 @@ public sealed class ReminderEditorViewModel : ViewModelBase
 {
     private readonly ReminderConfig _original;
     private ScheduleType _scheduleType;
-    private string? _iconPath;
-    private string? _soundPath;
-    private string _error = string.Empty;
+    private DayOfWeek _dayOfWeek;
+    private int _minuteOfHour, _hour, _minute, _startHour, _startMinute;
+    private string _name, _launchUri, _intervalHours, _intervalMinutes, _weekInterval;
+    private bool _requiresManualAck, _hasStartAt;
+    private DateTime? _startDate;
+    private string? _iconPath, _soundPath;
+    private string _error = "", _nameError = "", _uriError = "", _intervalError = "", _weeksError = "", _startError = "";
+    private string _summary = "", _nextText = "";
+    private bool _isValid;
 
     public ReminderEditorViewModel(ReminderConfig? config, AudioPlayerService audio,
         Func<string, string?> pickFile, Action<ReminderConfig> testNotification)
     {
         IsNew = config is null;
-        _original = config ?? new ReminderConfig
+        var c = _original = config ?? new ReminderConfig
         {
             ScheduleType = ScheduleType.Interval,
             Interval = TimeSpan.FromHours(1),
             TimeOfDay = new TimeOnly(9, 0),
             DayOfWeek = DayOfWeek.Monday
         };
-        var c = _original;
         _scheduleType = c.ScheduleType;
-        (Name, Title, Message, LaunchUri) = (c.Name, c.Title, c.Message, c.LaunchUri ?? "");
-        (MinuteOfHour, Hour, Minute) = (c.MinuteOfHour, c.TimeOfDay.Hour, c.TimeOfDay.Minute);
-        IntervalHours = ((int)c.Interval.TotalHours).ToString();
-        IntervalMinutes = c.Interval.Minutes.ToString();
-        WeekInterval = c.WeekInterval.ToString();
-        (DayOfWeek, RequiresManualAck, MissedPolicy) = (c.DayOfWeek, c.RequiresManualAck, c.MissedPolicy);
+        (_name, Title, Message, _launchUri) = (c.Name, c.Title, c.Message, c.LaunchUri ?? "");
+        (_minuteOfHour, _hour, _minute) = (c.MinuteOfHour, c.TimeOfDay.Hour, c.TimeOfDay.Minute);
+        _intervalHours = ((int)c.Interval.TotalHours).ToString();
+        _intervalMinutes = c.Interval.Minutes.ToString();
+        _weekInterval = c.WeekInterval.ToString();
+        (_dayOfWeek, _requiresManualAck, MissedPolicy) = (c.DayOfWeek, c.RequiresManualAck, c.MissedPolicy);
         (_iconPath, _soundPath) = (c.IconPath, c.SoundPath);
 
         var start = c.StartAt?.ToLocalTime().DateTime;
-        HasStartAt = start is not null;
-        StartDate = start?.Date ?? DateTime.Today;
-        (StartHour, StartMinute) = (start?.Hour ?? 9, start?.Minute ?? 0);
+        _hasStartAt = start is not null;
+        _startDate = start?.Date ?? DateTime.Today;
+        (_startHour, _startMinute) = (start?.Hour ?? 9, start?.Minute ?? 0);
 
         PickIconCommand = new RelayCommand(() =>
             IconPath = pickFile($"{LocalizationService.Get("Editor_ImageFilter")} (*.png;*.jpg;*.ico)|*.png;*.jpg;*.ico") ?? IconPath);
@@ -56,39 +62,44 @@ public sealed class ReminderEditorViewModel : ViewModelBase
             IconPath = IconPath, SoundPath = SoundPath
         }));
         SaveCommand = new RelayCommand(Save);
+
+        HourlyPresetCommand = Preset(ScheduleType.HourlyAtMinute, () => MinuteOfHour = 0);
+        HalfHourPresetCommand = Preset(ScheduleType.Interval, () => (IntervalHours, IntervalMinutes) = ("0", "30"));
+        DailyPresetCommand = Preset(ScheduleType.DailyAtTime, () => (Hour, Minute) = (9, 0));
+        WeeklyPresetCommand = Preset(ScheduleType.Weekly, () => SetWeekly(1));
+        BiweeklyPresetCommand = Preset(ScheduleType.Weekly, () => SetWeekly(2));
+        Update();
     }
 
     public event Action? Saved;
     public ReminderConfig? Result { get; private set; }
-
     public bool IsNew { get; }
     public string WindowTitle => LocalizationService.Get(IsNew ? "Editor_New" : "Editor_Edit");
 
-    public string Name { get; set; }
+    public string Name { get => _name; set => Change(ref _name, value); }
     public string Title { get; set; }
     public string Message { get; set; }
-    public string LaunchUri { get; set; }
-    public int MinuteOfHour { get; set; }
-    public int Hour { get; set; }
-    public int Minute { get; set; }
-    public string IntervalHours { get; set; }
-    public string IntervalMinutes { get; set; }
-    public string WeekInterval { get; set; }
-    public DayOfWeek DayOfWeek { get; set; }
-    public bool RequiresManualAck { get; set; }
+    public string LaunchUri { get => _launchUri; set => Change(ref _launchUri, value); }
+    public int MinuteOfHour { get => _minuteOfHour; set => Change(ref _minuteOfHour, value); }
+    public int Hour { get => _hour; set => Change(ref _hour, value); }
+    public int Minute { get => _minute; set => Change(ref _minute, value); }
+    public string IntervalHours { get => _intervalHours; set => Change(ref _intervalHours, value); }
+    public string IntervalMinutes { get => _intervalMinutes; set => Change(ref _intervalMinutes, value); }
+    public string WeekInterval { get => _weekInterval; set => Change(ref _weekInterval, value); }
+    public DayOfWeek DayOfWeek { get => _dayOfWeek; set => Change(ref _dayOfWeek, value); }
+    public bool RequiresManualAck { get => _requiresManualAck; set => Change(ref _requiresManualAck, value); }
     public MissedPolicy MissedPolicy { get; set; }
-
-    public bool HasStartAt { get; set; }
-    public DateTime? StartDate { get; set; }
-    public int StartHour { get; set; }
-    public int StartMinute { get; set; }
+    public bool HasStartAt { get => _hasStartAt; set => Change(ref _hasStartAt, value); }
+    public DateTime? StartDate { get => _startDate; set => Change(ref _startDate, value); }
+    public int StartHour { get => _startHour; set => Change(ref _startHour, value); }
+    public int StartMinute { get => _startMinute; set => Change(ref _startMinute, value); }
 
     public ScheduleType ScheduleType
     {
         get => _scheduleType;
         set
         {
-            if (!Set(ref _scheduleType, value)) return;
+            Change(ref _scheduleType, value);
             OnPropertyChanged(nameof(IsHourly));
             OnPropertyChanged(nameof(IsInterval));
             OnPropertyChanged(nameof(IsWeekly));
@@ -117,9 +128,15 @@ public sealed class ReminderEditorViewModel : ViewModelBase
     public string SoundName => Path.GetFileName(SoundPath) is { Length: > 0 } n ? n : LocalizationService.Get("Editor_NoSound");
 
     public string Error { get => _error; private set => Set(ref _error, value); }
+    public string NameError { get => _nameError; private set => Set(ref _nameError, value); }
+    public string UriError { get => _uriError; private set => Set(ref _uriError, value); }
+    public string IntervalError { get => _intervalError; private set => Set(ref _intervalError, value); }
+    public string WeeksError { get => _weeksError; private set => Set(ref _weeksError, value); }
+    public string StartError { get => _startError; private set => Set(ref _startError, value); }
+    public string Summary { get => _summary; private set => Set(ref _summary, value); }
+    public string NextText { get => _nextText; private set => Set(ref _nextText, value); }
+    public bool IsValid { get => _isValid; private set => Set(ref _isValid, value); }
 
-    public IReadOnlyList<int> Hours { get; } = Enumerable.Range(0, 24).ToList();
-    public IReadOnlyList<int> Minutes { get; } = Enumerable.Range(0, 60).ToList();
     public IReadOnlyList<Option<DayOfWeek>> Days { get; } = Enum.GetValues<DayOfWeek>().Select(day =>
     {
         var culture = LocalizationService.Instance.Culture;
@@ -145,45 +162,105 @@ public sealed class ReminderEditorViewModel : ViewModelBase
     public ICommand TestSoundCommand { get; }
     public ICommand TestNotificationCommand { get; }
     public ICommand SaveCommand { get; }
+    public ICommand HourlyPresetCommand { get; }
+    public ICommand DailyPresetCommand { get; }
+    public ICommand HalfHourPresetCommand { get; }
+    public ICommand WeeklyPresetCommand { get; }
+    public ICommand BiweeklyPresetCommand { get; }
 
-    private void Save()
+    private RelayCommand Preset(ScheduleType type, Action apply) => new(() =>
+    {
+        ScheduleType = type;
+        (RequiresManualAck, HasStartAt) = (false, false);
+        apply();
+    });
+
+    // Mondays at 09:00; a longer cycle is anchored to the next Monday so its phase is predictable
+    private void SetWeekly(int weeks)
+    {
+        (Hour, Minute, DayOfWeek, WeekInterval) = (9, 0, DayOfWeek.Monday, weeks.ToString());
+        if (weeks == 1) return;
+
+        var date = DateTime.Today;
+        while (date.DayOfWeek != DayOfWeek.Monday || date.AddHours(9) <= DateTime.Now) date = date.AddDays(1);
+        (StartDate, StartHour, StartMinute, HasStartAt) = (date, 9, 0, true);
+    }
+
+    private void Change<T>(ref T field, T value, [CallerMemberName] string? name = null)
+    {
+        if (Set(ref field, value, name)) Update();
+    }
+
+    // Validates every field and refreshes the preview
+    private void Update()
     {
         var interval = _original.Interval;
         var weeks = _original.WeekInterval;
         var uri = LaunchUri.Trim();
 
-        if (string.IsNullOrWhiteSpace(Name)) { Error = LocalizationService.Get("Validation_Name"); return; }
+        NameError = string.IsNullOrWhiteSpace(Name) ? LocalizationService.Get("Validation_Name") : "";
+        UriError = uri.Length > 0 && !Uri.TryCreate(uri, UriKind.Absolute, out _)
+            ? LocalizationService.Get("Validation_Uri") : "";
+
+        var intervalError = "";
         if (IsInterval)
         {
             if (!int.TryParse(IntervalHours, out var h) || h is < 0 or > 999 ||
                 !int.TryParse(IntervalMinutes, out var m) || m is < 0 or > 59)
-            { Error = LocalizationService.Get("Validation_Interval"); return; }
-            if (h == 0 && m == 0) { Error = LocalizationService.Get("Validation_IntervalZero"); return; }
-            interval = new TimeSpan(h, m, 0);
+                intervalError = LocalizationService.Get("Validation_Interval");
+            else if (h == 0 && m == 0) intervalError = LocalizationService.Get("Validation_IntervalZero");
+            else interval = new TimeSpan(h, m, 0);
         }
-        if (IsWeekly && (!int.TryParse(WeekInterval, out weeks) || weeks is < 1 or > 52))
-        { Error = LocalizationService.Get("Validation_Weeks"); return; }
-        if (uri.Length > 0 && !Uri.TryCreate(uri, UriKind.Absolute, out _))
-        { Error = LocalizationService.Get("Validation_Uri"); return; }
+        IntervalError = intervalError;
+        WeeksError = IsWeekly && (!int.TryParse(WeekInterval, out weeks) || weeks is < 1 or > 52)
+            ? LocalizationService.Get("Validation_Weeks") : "";
 
         DateTimeOffset? startAt = null;
-        if (HasStartAt)
+        StartError = HasStartAt && StartDate is null ? LocalizationService.Get("Validation_StartDate") : "";
+        if (HasStartAt && StartDate is { } date)
         {
-            if (StartDate is not { } date) { Error = LocalizationService.Get("Validation_StartDate"); return; }
             var local = date.Date.AddHours(StartHour).AddMinutes(StartMinute);
             if (TimeZoneInfo.Local.IsInvalidTime(local)) local = local.AddHours(1); // skipped by DST
             startAt = new DateTimeOffset(local);
         }
 
-        Result = _original with
+        var config = _original with
+        {
+            ScheduleType = ScheduleType, StartAt = startAt, MinuteOfHour = MinuteOfHour,
+            TimeOfDay = new TimeOnly(Hour, Minute), Interval = interval,
+            WeekInterval = weeks, DayOfWeek = DayOfWeek, RequiresManualAck = RequiresManualAck
+        };
+        var scheduleValid = IntervalError + WeeksError + StartError == "";
+        IsValid = scheduleValid && NameError + UriError == "";
+        Result = IsValid ? config : null;
+
+        Summary = scheduleValid ? RecurrenceFormatter.Format(config) : LocalizationService.Get("Preview_Invalid");
+        NextText = scheduleValid ? DescribeNext(config) : "";
+    }
+
+    private string DescribeNext(ReminderConfig config)
+    {
+        // The engine keeps the running countdown when the schedule does not change
+        if (!IsNew && ScheduleCalculator.GetKey(config) == ScheduleCalculator.GetKey(_original))
+            return LocalizationService.Get("Preview_Unchanged");
+
+        var now = DateTimeOffset.UtcNow;
+        return ScheduleCalculator.GetNext(config, now, now, now, TimeZoneInfo.Local) is { } next
+            ? LocalizationService.Format("Preview_Next", next.ToLocalTime().DateTime)
+            : LocalizationService.Get("Status_NotScheduled");
+    }
+
+    private void Save()
+    {
+        Update();
+        if (Result is null) return;
+
+        var uri = LaunchUri.Trim();
+        Result = Result with
         {
             Name = Name.Trim(), Title = Title.Trim(), Message = Message.Trim(),
             LaunchUri = uri.Length > 0 ? uri : null,
-            ScheduleType = ScheduleType, StartAt = startAt, MinuteOfHour = MinuteOfHour,
-            TimeOfDay = new TimeOnly(Hour, Minute), Interval = interval,
-            WeekInterval = weeks, DayOfWeek = DayOfWeek,
-            RequiresManualAck = RequiresManualAck, MissedPolicy = MissedPolicy,
-            IconPath = IconPath, SoundPath = SoundPath
+            MissedPolicy = MissedPolicy, IconPath = IconPath, SoundPath = SoundPath
         };
         Saved?.Invoke();
     }

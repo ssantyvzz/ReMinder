@@ -107,5 +107,13 @@
   "Badge_Snoozed": "Pospuesto",
   "Card_Test": "Probar notificación",
   "Main_NoMatches": "Ningún recordatorio en este filtro",
-  "Tray_Waiting": "ReMinder: {0} por confirmar"
+  "Tray_Waiting": "ReMinder: {0} por confirmar",
+  "Preset_Hourly": "Cada hora",
+  "Preset_30m": "Cada 30 min",
+  "Preset_Daily": "Diario 09:00",
+  "Preset_Weekly": "Semanal (lun 09:00)",
+  "Preset_Biweekly": "Quincenal (lun 09:00)",
+  "Preview_Next": "Próximo aviso si guardas ahora: {0:f}",
+  "Preview_Unchanged": "La programación no cambia: la cuenta atrás actual continúa.",
+  "Preview_Invalid": "Corrige los campos marcados para ver la programación."
 }
