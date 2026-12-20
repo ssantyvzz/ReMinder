@@ -5,6 +5,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 ### Changed
 - Release downloads are now `.zip` archives containing `ReMinder.exe`
+- Spanish interface reworded to sound more natural: "aviso" instead of "disparo", "Configuración" instead of "Ajustes", clearer recurrence and missed-reminder texts
 
 ## [1.1.0] - 2026-12-18
 ### Added
