@@ -31,7 +31,7 @@ dotnet run --project src/ReMinder/ReMinder.csproj
 ```
 
 ## Descargas
-Cada release incluye dos ejecutables para Windows x64:
+Cada release incluye dos archivos `.zip` para Windows x64, cada uno con `ReMinder.exe`. Extráelo donde quieras y ejecútalo:
 - `self-contained`: más grande, funciona sin instalar .NET.
 - `framework-dependent`: más pequeño, requiere .NET 10 Desktop Runtime (x64).
 

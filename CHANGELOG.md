@@ -3,6 +3,9 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+### Changed
+- Release downloads are now `.zip` archives containing `ReMinder.exe`
+
 ## [1.1.0] - 2026-12-18
 ### Added
 - Settings window: language, theme, start with Windows, data folder, version, manual save and reload

@@ -35,12 +35,15 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
           New-Item -ItemType Directory dist | Out-Null
-          Copy-Item publish/self-contained/ReMinder.exe "dist/ReMinder-$env:GITHUB_REF_NAME-win-x64-self-contained.exe"
-          Copy-Item publish/framework-dependent/ReMinder.exe "dist/ReMinder-$env:GITHUB_REF_NAME-win-x64-framework-dependent.exe"
+          # Each archive holds a single ReMinder.exe at its root
+          foreach ($variant in 'self-contained', 'framework-dependent') {
+            Compress-Archive -Path "publish/$variant/ReMinder.exe" `
+              -DestinationPath "dist/ReMinder-$env:GITHUB_REF_NAME-win-x64-$variant.zip"
+          }
       - name: Create GitHub Release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $files = (Get-ChildItem dist/*.exe).FullName
+          $files = (Get-ChildItem dist/*.zip).FullName
           gh release create $env:GITHUB_REF_NAME $files --title "ReMinder $env:GITHUB_REF_NAME" --notes-file release-notes.md --verify-tag
