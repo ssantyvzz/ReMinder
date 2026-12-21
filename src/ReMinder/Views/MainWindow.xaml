@@ -31,6 +31,9 @@
             <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE713;"
                     Command="{Binding SettingsCommand}" ToolTip="{views:Loc Main_Settings}"
                     AutomationProperties.Name="{views:Loc Main_Settings}" />
+            <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE81C;"
+                    Click="History_Click" ToolTip="{views:Loc Main_History}"
+                    AutomationProperties.Name="{views:Loc Main_History}" />
             <TextBlock Text="{views:Loc Main_Title}" FontSize="28" FontWeight="SemiBold" />
         </DockPanel>
 

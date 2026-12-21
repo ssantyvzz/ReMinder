@@ -12,6 +12,7 @@ public partial class MainWindow : Window
     private readonly MainViewModel _viewModel;
     private readonly StorageService _storage;
     private readonly BackupService _backup = new();
+    public HistoryService? History { get; init; }
     private bool _allowClose;
 
     public Action<ReminderConfig> TestNotification { get; set; } = _ => { };
@@ -29,6 +30,18 @@ public partial class MainWindow : Window
             MessageBoxButton.OK, MessageBoxImage.Error);
         DataContext = viewModel;
         Activated += (_, _) => viewModel.RefreshStartup();
+    }
+    
+    private void History_Click(object sender, RoutedEventArgs e)
+    {
+        if (History is null || OwnedWindows.Count > 0) return; // one dialog at a time
+
+        var window = new HistoryWindow { Owner = this };
+        using var viewModel = new HistoryViewModel(History, () => MessageBox.Show(window,
+            LocalizationService.Get("History_ClearConfirm"), "ReMinder",
+            MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes);
+        window.DataContext = viewModel;
+        window.ShowDialog();
     }
 
     private ReminderConfig? ShowEditor(ReminderConfig? config)

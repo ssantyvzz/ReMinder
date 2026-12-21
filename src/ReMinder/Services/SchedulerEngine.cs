@@ -28,10 +28,12 @@ public sealed class SchedulerEngine : IDisposable
 
     public event EventHandler<ReminderTriggeredEventArgs>? ReminderTriggered;
     public event EventHandler? Ticked;
+    private readonly HistoryService _history;
 
-    public SchedulerEngine(StorageService storage, TimeProvider? clock = null)
+    public SchedulerEngine(StorageService storage, HistoryService history, TimeProvider? clock = null)
     {
         _storage = storage;
+        _history = history;
         _clock = clock ?? TimeProvider.System;
     }
 
@@ -96,6 +98,7 @@ public sealed class SchedulerEngine : IDisposable
             };
             _dirty = true;
             Save();
+            _history.Add(config, HistoryEventType.Acknowledged, now);
         }
         Ticked?.Invoke(this, EventArgs.Empty);
         return true;
@@ -117,6 +120,7 @@ public sealed class SchedulerEngine : IDisposable
             };
             _dirty = true;
             Save();
+            _history.Add(config, HistoryEventType.Snoozed, _clock.GetUtcNow(), $"{(int)duration.TotalMinutes} min");
         }
         Ticked?.Invoke(this, EventArgs.Empty);
         return true;
@@ -186,6 +190,7 @@ public sealed class SchedulerEngine : IDisposable
         var missed = _firstPass || now - due > MissedThreshold;
         if (missed && config.MissedPolicy == MissedPolicy.SkipToNext)
         {
+            _history.Add(config, HistoryEventType.MissedSkipped, now);
             return state with
             {
                 Status = ReminderStatus.Scheduled,
@@ -194,6 +199,7 @@ public sealed class SchedulerEngine : IDisposable
         }
 
         trigger = true;
+        _history.Add(config, missed ? HistoryEventType.MissedTriggered : HistoryEventType.Triggered, now);
         return state with
         {
             Status = config.RequiresManualAck ? ReminderStatus.WaitingConfirmation : ReminderStatus.Scheduled,

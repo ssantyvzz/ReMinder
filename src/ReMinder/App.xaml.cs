@@ -18,6 +18,7 @@ public partial class App : Application
     private MainWindow? _window;
     private MainViewModel? _viewModel;
     private SchedulerEngine? _scheduler;
+    private HistoryService? _history;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -36,10 +37,12 @@ public partial class App : Application
             var settings = storage.LoadSettings();
             LocalizationService.Instance.SetLanguage(settings.Language); // before any view exists
             ThemeService.Apply(settings.Theme);
-            _scheduler = new SchedulerEngine(storage);
+            _history = new HistoryService(storage.DataFolder);
+            _scheduler = new SchedulerEngine(storage, _history);
             _viewModel = new MainViewModel(storage, _scheduler, _startup, settings);
             _window = new MainWindow(_viewModel, storage)
             {
+                History = _history,
                 TestNotification = reminder => Alert(reminder, isTest: true)
             };
             _tray = new TrayIconService(ShowMainWindow, ExitApplication,
@@ -121,6 +124,7 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         _scheduler?.Dispose();
+        _history?.Dispose();
         _toasts?.Dispose();
         _audio.Dispose();
         _tray?.Dispose();

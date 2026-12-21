@@ -5,6 +5,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 ### Added
 - Backup export and import (`.json`) in Settings, with *Merge* and *Replace all* modes and an optional restore of language and theme
+- Recent reminder history (last 100 events) with type filters and a clear button
 
 ### Changed
 - Release downloads are now `.zip` archives containing `ReMinder.exe`
