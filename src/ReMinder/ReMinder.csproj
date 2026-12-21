@@ -9,7 +9,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <RootNamespace>ReMinder</RootNamespace>
     <AssemblyName>ReMinder</AssemblyName>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <!-- WPF0001: Application.ThemeMode is still marked experimental -->
     <NoWarn>$(NoWarn);WPF0001</NoWarn>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
