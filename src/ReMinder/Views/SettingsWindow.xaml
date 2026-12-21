@@ -64,6 +64,23 @@
                     <Button Content="{views:Loc Settings_SaveNow}" Command="{Binding SaveNowCommand}" Margin="0,0,8,0" />
                     <Button Content="{views:Loc Settings_Reload}" Command="{Binding ReloadCommand}" />
                 </WrapPanel>
+                <TextBlock Text="{views:Loc Settings_BackupHint}" FontSize="12" TextWrapping="Wrap" Margin="0,16,0,0"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                <WrapPanel Margin="0,8,0,0">
+                    <Button Content="{views:Loc Settings_ExportBackup}" Command="{Binding ExportBackupCommand}" Margin="0,0,8,0" />
+                    <Button Content="{views:Loc Settings_ImportBackup}" Command="{Binding ImportBackupCommand}" />
+                </WrapPanel>
+                <TextBlock Text="{Binding Status}" Margin="0,8,0,0" TextWrapping="Wrap">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding StatusIsError}" Value="True">
+                                    <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
                 <TextBlock Text="{Binding Status}" Margin="0,8,0,0" TextWrapping="Wrap" />
             </StackPanel>
         </Border>

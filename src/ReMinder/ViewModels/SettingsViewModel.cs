@@ -13,22 +13,34 @@ public sealed class SettingsViewModel : ViewModelBase, IDisposable
 {
     private readonly MainViewModel _main;
     private readonly StorageService _storage;
-    private string? _statusKey;
+    private readonly BackupService _backup;
+    private Func<string>? _status;
+    private bool _statusIsError;
 
-    public SettingsViewModel(MainViewModel main, StorageService storage)
+    public SettingsViewModel(MainViewModel main, StorageService storage, BackupService backup)
     {
         _main = main;
         _storage = storage;
+        _backup = backup;
         SaveNowCommand = new RelayCommand(() => SetStatus(_main.SaveData() ? "Settings_Saved" : null));
         ReloadCommand = new RelayCommand(() => SetStatus(_main.ReloadData() ? "Settings_Reloaded" : null));
         OpenFolderCommand = new RelayCommand(OpenFolder);
+        ExportBackupCommand = new RelayCommand(ExportBackup);
+        ImportBackupCommand = new RelayCommand(ImportBackup);
         LocalizationService.Instance.LanguageChanged += OnLanguageChanged;
         _main.PropertyChanged += OnMainChanged;
     }
 
+    // Set by the view, so the view model never creates dialogs
+    public Func<string, string?> PickExportFile { get; set; } = _ => null;
+    public Func<string?> PickImportFile { get; set; } = () => null;
+    public Func<ImportPreview, ImportOptions?> AskImportOptions { get; set; } = _ => null;
+
     public ICommand SaveNowCommand { get; }
     public ICommand ReloadCommand { get; }
     public ICommand OpenFolderCommand { get; }
+    public ICommand ExportBackupCommand { get; }
+    public ICommand ImportBackupCommand { get; }
 
     public IReadOnlyList<LocalizedOption<AppTheme>> Themes { get; } =
     [
@@ -75,7 +87,8 @@ public sealed class SettingsViewModel : ViewModelBase, IDisposable
             .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?
             .InformationalVersion.Split('+')[0] ?? "?");
 
-    public string Status => _statusKey is null ? string.Empty : LocalizationService.Get(_statusKey);
+    public string Status => _status?.Invoke() ?? string.Empty;
+    public bool StatusIsError => _statusIsError;
 
     // The setting stays applied for this session even if it cannot be written
     private void Persist(AppSettings settings)
@@ -84,10 +97,87 @@ public sealed class SettingsViewModel : ViewModelBase, IDisposable
         _main.Try(() => _storage.SaveSettings(settings));
     }
 
-    private void SetStatus(string? key)
+    private void SetStatus(string? key) =>
+        SetStatus(key is null ? null : () => LocalizationService.Get(key), isError: false);
+
+    // The text is a function so it follows the language if it changes while it is visible
+    private void SetStatus(Func<string>? text, bool isError)
     {
-        _statusKey = key;
+        _status = text;
+        _statusIsError = isError;
         OnPropertyChanged(nameof(Status));
+        OnPropertyChanged(nameof(StatusIsError));
+    }
+
+    private void ExportBackup()
+    {
+        var path = PickExportFile(BackupService.SuggestedFileName(DateTime.Now));
+        if (path is null) return;
+
+        try
+        {
+            _backup.Export(path, _main.Reminders.Select(r => r.Config).ToList(), _main.Settings);
+            SetStatus("Backup_Exported");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            var reason = ex.Message;
+            SetStatus(() => LocalizationService.Format("Backup_ExportFailed", reason), isError: true);
+        }
+    }
+
+    private void ImportBackup()
+    {
+        var path = PickImportFile();
+        if (path is null) return;
+
+        BackupPayload backup;
+        try
+        {
+            backup = _backup.Read(path); // validates everything before any live data changes
+        }
+        catch (BackupException ex)
+        {
+            var key = ex.ResourceKey;
+            SetStatus(() => LocalizationService.Get(key), isError: true);
+            return;
+        }
+
+        var preview = new ImportPreview(backup.ExportedAtUtc, backup.AppVersion,
+            backup.Reminders.Count, backup.Settings is not null);
+        if (AskImportOptions(preview) is not { } options) return;
+
+        if (_main.ApplyBackup(backup, options.Mode) is not { } result)
+        {
+            SetStatus(null); // the save error was already reported by the main view model
+            return;
+        }
+
+        if (options is { Mode: ImportMode.Replace, RestoreSettings: true } && backup.Settings is { } settings)
+            RestoreSettings(settings);
+
+        SetStatus(() => DescribeImport(result), isError: false);
+    }
+
+    private void RestoreSettings(AppSettings settings)
+    {
+        LocalizationService.Instance.SetLanguage(settings.Language); // null follows the system language
+        ThemeService.Apply(settings.Theme);
+        Persist(settings);
+        OnPropertyChanged(nameof(LanguageIndex));
+        OnPropertyChanged(nameof(Theme));
+    }
+
+    private static string DescribeImport(ImportResult result)
+    {
+        if (result.Imported == 0 && result.Skipped > 0) return LocalizationService.Get("Backup_NothingNew");
+
+        var text = result.Imported == 1
+            ? LocalizationService.Get("Backup_ImportedOne")
+            : LocalizationService.Format("Backup_ImportedMany", result.Imported);
+        return result.Skipped > 0
+            ? $"{text} {LocalizationService.Format("Backup_Skipped", result.Skipped)}"
+            : text;
     }
 
     private void OpenFolder()

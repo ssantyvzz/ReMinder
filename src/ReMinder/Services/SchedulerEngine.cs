@@ -49,11 +49,17 @@ public sealed class SchedulerEngine : IDisposable
         _ = RunAsync(_cts.Token);
     }
 
-    /// <summary>Call after saving reminders.json (create, edit, toggle or delete).</summary>
-    public void Reload()
+    /// <summary>Call after saving reminders.json (create, edit, toggle, delete or import).</summary>
+    /// <param name="resetStates">Discards every runtime state, so all reminders are scheduled again from now.</param>
+    public void Reload(bool resetStates = false)
     {
         lock (_gate)
         {
+            if (resetStates)
+            {
+                _states.Clear();
+                _dirty = true;
+            }
             _reminders = _storage.LoadReminders();
             var ids = _reminders.Select(r => r.Id).ToHashSet();
             foreach (var orphan in _states.Keys.Where(id => !ids.Contains(id)).ToList())

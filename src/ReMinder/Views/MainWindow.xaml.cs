@@ -11,6 +11,7 @@ public partial class MainWindow : Window
 {
     private readonly MainViewModel _viewModel;
     private readonly StorageService _storage;
+    private readonly BackupService _backup = new();
     private bool _allowClose;
 
     public Action<ReminderConfig> TestNotification { get; set; } = _ => { };
@@ -54,8 +55,47 @@ public partial class MainWindow : Window
     {
         if (OwnedWindows.Count > 0) return; // one dialog at a time
 
-        using var settings = new SettingsViewModel(_viewModel, _storage);
-        new SettingsWindow { Owner = this, DataContext = settings }.ShowDialog();
+        using var settings = new SettingsViewModel(_viewModel, _storage, _backup);
+        var window = new SettingsWindow { Owner = this, DataContext = settings };
+        ConnectBackupDialogs(settings, window);
+        window.ShowDialog();
+    }
+
+    // File pickers and the import options dialog belong to the view; the view model only gets the result
+    private static void ConnectBackupDialogs(SettingsViewModel settings, Window owner)
+    {
+        static string Filter() => $"{LocalizationService.Get("Backup_FileFilter")} (*.json)|*.json";
+
+        settings.PickExportFile = suggestedName =>
+        {
+            var dialog = new SaveFileDialog
+            {
+                Title = LocalizationService.Get("Backup_ExportTitle"),
+                FileName = suggestedName,
+                DefaultExt = ".json",
+                Filter = Filter()
+            };
+            return dialog.ShowDialog(owner) == true ? dialog.FileName : null;
+        };
+
+        settings.PickImportFile = () =>
+        {
+            var dialog = new OpenFileDialog
+            {
+                Title = LocalizationService.Get("Import_Title"),
+                Filter = Filter(),
+                CheckFileExists = true
+            };
+            return dialog.ShowDialog(owner) == true ? dialog.FileName : null;
+        };
+
+        settings.AskImportOptions = preview =>
+        {
+            var viewModel = new ImportOptionsViewModel(preview);
+            var dialog = new ImportOptionsWindow { Owner = owner, DataContext = viewModel };
+            viewModel.Confirmed += () => dialog.DialogResult = true;
+            return dialog.ShowDialog() == true ? viewModel.Result : null;
+        };
     }
 
     public void AllowClose() => _allowClose = true;

@@ -15,6 +15,7 @@ Aplicación ligera de recordatorios para escritorio Windows, inspirada en la app
 - **Bandeja del sistema:** al cerrar la ventana los recordatorios siguen activos
 - **Ajustes:** inglés o español (se aplica al instante) y tema claro, oscuro o del sistema
 - **Inicio con Windows**, instancia única y política para avisos perdidos con el equipo apagado
+- **Copias de seguridad:** exporta recordatorios y preferencias a un archivo `.json` e impórtalos combinando o reemplazando
 
 ## Capturas de pantalla
 _Próximamente: panel principal, editor y notificación._

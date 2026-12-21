@@ -15,6 +15,7 @@ A lightweight Windows desktop reminder app, inspired by the Windows Clock app. B
 - **System tray:** closing the window keeps reminders running
 - **Settings:** English or Spanish (applied live) and light, dark or system theme
 - **Start with Windows**, single instance, and a policy for reminders missed while the PC was off
+- **Backup:** export reminders and preferences to a `.json` file and import them back, merging or replacing
 
 ## Screenshots
 _Coming soon: dashboard, editor and toast notification._
