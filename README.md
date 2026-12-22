@@ -32,7 +32,7 @@ dotnet run --project src/ReMinder/ReMinder.csproj
 ```
 
 ## Downloads
-Each release includes two Windows x64 archives (`.zip`) with `ReMinder.exe` and its `Assets` folder. Extract the whole archive and run the executable:
+Each release includes two Windows x64 archives (`.zip`), each containing `ReMinder.exe`. Extract it anywhere and run it:
 - `self-contained`: larger, runs without installing .NET.
 - `framework-dependent`: smaller, requires the .NET 10 Desktop Runtime (x64).
 

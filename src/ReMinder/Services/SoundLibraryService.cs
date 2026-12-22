@@ -1,16 +1,21 @@
 using System.Globalization;
 using System.IO;
+using System.Reflection;
 
 namespace ReMinder.Services;
 
 public enum SoundKind { Default, Silent, BuiltIn, Custom }
 
 /// <param name="Kind">Audio mode stored in the reminder.</param>
-/// <param name="FilePath">Existing file to play, or null if there is none.</param>
-public sealed record ResolvedSound(SoundKind Kind, string? FilePath)
+/// <param name="Source">Resource name (built-in) or file path (custom), or null if there is nothing to play.</param>
+public sealed record ResolvedSound(SoundKind Kind, string? Source)
 {
-    /// <summary>A missing file keeps the Windows chime as fallback.</summary>
-    public bool SilencesWindows => Kind == SoundKind.Silent || FilePath is not null;
+    /// <summary>A missing sound keeps the Windows chime as fallback.</summary>
+    public bool SilencesWindows => Kind == SoundKind.Silent || Source is not null;
+
+    public Stream? Open() => Source is null ? null
+        : Kind == SoundKind.BuiltIn ? Assembly.GetExecutingAssembly().GetManifestResourceStream(Source)
+        : File.OpenRead(Source);
 }
 
 public sealed record BuiltInSound(string Value, string DisplayName);
@@ -23,24 +28,17 @@ public static class SoundLibraryService
     public const string SilentValue = "silent";
     public const string BuiltInPrefix = "builtin:";
 
-    private static string Folder => Path.Combine(AppContext.BaseDirectory, "Assets", "Sounds");
+    private const string ResourcePrefix = "ReMinder.Sounds.";
 
-    public static IReadOnlyList<BuiltInSound> Discover()
-    {
-        try
-        {
-            if (!Directory.Exists(Folder)) return [];
-            return Directory.EnumerateFiles(Folder, "*.wav")
-                .Select(path => Path.GetFileName(path))
-                .Select(file => new BuiltInSound(BuiltInPrefix + file, GetDisplayName(file)))
-                .OrderBy(sound => sound.DisplayName, StringComparer.CurrentCultureIgnoreCase)
-                .ToList();
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            return [];
-        }
-    }
+    private static IEnumerable<string> Resources => Assembly.GetExecutingAssembly()
+        .GetManifestResourceNames()
+        .Where(name => name.StartsWith(ResourcePrefix, StringComparison.Ordinal));
+
+    public static IReadOnlyList<BuiltInSound> Discover() => Resources
+        .Select(name => name[ResourcePrefix.Length..])
+        .Select(file => new BuiltInSound(BuiltInPrefix + file, GetDisplayName(file)))
+        .OrderBy(sound => sound.DisplayName, StringComparer.CurrentCultureIgnoreCase)
+        .ToList();
 
     public static ResolvedSound Resolve(string? value)
     {
@@ -49,9 +47,9 @@ public static class SoundLibraryService
 
         if (value.StartsWith(BuiltInPrefix, StringComparison.Ordinal))
         {
-            // GetFileName keeps an imported value from leaving the sounds folder
-            var path = Path.Combine(Folder, Path.GetFileName(value[BuiltInPrefix.Length..]));
-            return new(SoundKind.BuiltIn, File.Exists(path) ? path : null);
+            var wanted = ResourcePrefix + value[BuiltInPrefix.Length..];
+            return new(SoundKind.BuiltIn,
+                Resources.FirstOrDefault(name => name.Equals(wanted, StringComparison.OrdinalIgnoreCase)));
         }
 
         return new(SoundKind.Custom, File.Exists(value) ? value : null);

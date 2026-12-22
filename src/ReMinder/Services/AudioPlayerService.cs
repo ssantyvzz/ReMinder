@@ -17,7 +17,7 @@ public sealed class AudioPlayerService : IDisposable
     /// <summary>Plays the reminder's own sound without blocking. The toast handles every other case.</summary>
     public void Play(string? soundValue)
     {
-        if (SoundLibraryService.Resolve(soundValue).FilePath is null) return;
+        if (SoundLibraryService.Resolve(soundValue).Source is null) return;
         _ = Task.Run(() =>
         {
             if (TryPlay(soundValue) is { } error) Debug.WriteLine(error);
@@ -37,7 +37,7 @@ public sealed class AudioPlayerService : IDisposable
 
             var sound = SoundLibraryService.Resolve(soundValue);
             if (sound.Kind == SoundKind.Silent) return null;
-            if (sound.FilePath is not { } path)
+            if (sound.Source is null)
             {
                 PlayWindowsSound();
                 return sound.Kind == SoundKind.Default ? null : LocalizationService.Get("Audio_Missing");
@@ -45,7 +45,9 @@ public sealed class AudioPlayerService : IDisposable
 
             try
             {
-                _player = new SoundPlayer(path);
+                // Load() copies the audio into memory, so the stream can be closed afterwards
+                using var stream = sound.Open();
+                _player = new SoundPlayer(stream);
                 _player.Load();
                 _player.Play();
                 return null;

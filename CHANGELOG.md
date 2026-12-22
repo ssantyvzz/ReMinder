@@ -4,6 +4,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-22
+### Changed
+- Built-in sounds are now embedded in `ReMinder.exe`, so no `Assets` folder is needed next to it
+
 ## [1.2.0] - 2026-12-21
 ### Added
 - Built-in sound library: pick the Windows sound, silence, an included sound or your own `.wav` file for each reminder

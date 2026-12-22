@@ -35,9 +35,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
           New-Item -ItemType Directory dist | Out-Null
-          # Each archive holds ReMinder.exe plus its Assets/Sounds folder
+          # Each archive holds a single ReMinder.exe at its root
           foreach ($variant in 'self-contained', 'framework-dependent') {
-            Compress-Archive -Path "publish/$variant/*" `
+            Compress-Archive -Path "publish/$variant/ReMinder.exe" `
               -DestinationPath "dist/ReMinder-$env:GITHUB_REF_NAME-win-x64-$variant.zip"
           }
       - name: Create GitHub Release
