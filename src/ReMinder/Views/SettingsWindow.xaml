@@ -81,7 +81,6 @@
                         </Style>
                     </TextBlock.Style>
                 </TextBlock>
-                <TextBlock Text="{Binding Status}" Margin="0,8,0,0" TextWrapping="Wrap" />
             </StackPanel>
         </Border>
 
