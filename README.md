@@ -18,7 +18,15 @@ A lightweight Windows desktop reminder app, inspired by the Windows Clock app. B
 - **Backup:** export reminders and preferences to a `.json` file and import them back, merging or replacing
 
 ## Screenshots
-_Coming soon: dashboard, editor and toast notification._
+![Dashboard with reminder cards](docs/images/dashboard.png)
+
+![Reminder editor](docs/images/editor.png)
+
+![Windows toast notification](docs/images/toast-notification.png)
+
+![Recent reminder history](docs/images/history.png)
+
+![Settings and backup options](docs/images/settings-backup.png)
 
 ## Requirements
 - Windows 10 (version 1809 or later) or Windows 11

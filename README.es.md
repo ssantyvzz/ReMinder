@@ -18,7 +18,15 @@ Aplicación ligera de recordatorios para escritorio Windows, inspirada en la app
 - **Copias de seguridad:** exporta recordatorios y preferencias a un archivo `.json` e impórtalos combinando o reemplazando
 
 ## Capturas de pantalla
-_Próximamente: panel principal, editor y notificación._
+![Panel principal con las tarjetas de recordatorios](docs/images/dashboard.png)
+
+![Editor de recordatorios](docs/images/editor.png)
+
+![Notificación de Windows](docs/images/toast-notification.png)
+
+![Historial reciente de recordatorios](docs/images/history.png)
+
+![Configuración y copias de seguridad](docs/images/settings-backup.png)
 
 ## Requisitos
 - Windows 10 (versión 1809 o posterior) o Windows 11
