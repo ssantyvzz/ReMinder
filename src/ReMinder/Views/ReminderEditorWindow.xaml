@@ -115,12 +115,19 @@
                     <TextBlock Text="{Binding IconName}" ToolTip="{Binding IconPath}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
                 </DockPanel>
                 <TextBlock Text="{views:Loc Editor_Sound}" Style="{StaticResource Label}" />
-                <TextBlock Text="{Binding SoundName}" ToolTip="{Binding SoundPath}" TextTrimming="CharacterEllipsis" />
-                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                    <Button Content="{views:Loc Editor_Browse}" Command="{Binding PickSoundCommand}" />
-                    <Button Content="{views:Loc Editor_TestSound}" Command="{Binding TestSoundCommand}" Margin="8,0" />
-                    <Button Content="{views:Loc Editor_Clear}" Command="{Binding ClearSoundCommand}" />
-                </StackPanel>
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="{views:Loc Editor_TestSound}" Command="{Binding TestSoundCommand}"
+                            IsEnabled="{Binding CanTestSound}" ToolTip="{views:Loc Sound_TestTooltip}" Margin="8,0,0,0" />
+                    <ComboBox ItemsSource="{Binding SoundOptions}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                              SelectedValue="{Binding SelectedSound}" ToolTip="{views:Loc Sound_Tooltip}"
+                              AutomationProperties.Name="{views:Loc Editor_Sound}" />
+                </DockPanel>
+                <DockPanel Margin="0,8,0,0" Visibility="{Binding IsCustomSound, Converter={StaticResource Show}}">
+                    <Button DockPanel.Dock="Right" Content="{views:Loc Editor_Browse}" Command="{Binding PickSoundCommand}" Margin="8,0,0,0" />
+                    <TextBlock Text="{Binding CustomSoundName}" ToolTip="{Binding SoundPath}"
+                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+                <TextBlock Text="{Binding SoundError}" Style="{StaticResource Error}" />
             </StackPanel>
         </ScrollViewer>
     </DockPanel>

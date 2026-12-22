@@ -38,8 +38,9 @@ public sealed class ToastNotificationService : IDisposable
                 Path.GetExtension(config.IconPath).ToLowerInvariant() is ".png" or ".jpg" or ".jpeg")
                 builder.AddAppLogoOverride(new Uri(Path.GetFullPath(config.IconPath)));
 
-            // Silence the Windows chime only when a custom sound will replace it
-            if (File.Exists(config.SoundPath)) builder.AddAudio(new ToastAudio { Silent = true });
+            // Silence the Windows chime for "Silent" or when our own sound will replace it
+            if (SoundLibraryService.Resolve(config.SoundPath).SilencesWindows)
+                builder.AddAudio(new ToastAudio { Silent = true });
 
             if (config.RequiresManualAck)
                 builder.AddButton(new ToastButton()

@@ -6,10 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 - Backup export and import (`.json`) in Settings, with *Merge* and *Replace all* modes and an optional restore of language and theme
 - Recent reminder history (last 100 events) with type filters and a clear button
+- Built-in sound library: pick the Windows sound, silence, an included sound or your own `.wav` file for each reminder
 
 ### Changed
 - Release downloads are now `.zip` archives containing `ReMinder.exe`
 - Spanish interface reworded to sound more natural: "aviso" instead of "disparo", "Configuración" instead of "Ajustes", clearer recurrence and missed-reminder texts
+- Release archives now include an `Assets/Sounds` folder next to `ReMinder.exe`
+
+### Fixed
+- Icon buttons are now readable in the dark theme
 
 ## [1.1.0] - 2026-12-18
 ### Added

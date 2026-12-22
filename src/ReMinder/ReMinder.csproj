@@ -18,6 +18,11 @@
     <Resource Include="Assets\app.ico" />
     <EmbeddedResource Include="Resources\Strings\*.json" WithCulture="false"
                       LogicalName="ReMinder.Strings.%(Filename)%(Extension)" />
+    <!-- Built-in sounds ship as loose files next to the executable, even in single-file builds -->
+    <Content Include="Assets\Sounds\*.wav"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest"
+             ExcludeFromSingleFile="true" />
   </ItemGroup>
   <ItemGroup>
     <!-- Avoid Application/MessageBox ambiguity between WPF and WinForms -->

@@ -8,7 +8,7 @@ namespace ReMinder.ViewModels;
 
 public sealed record Option<T>(T Value, string Label);
 
-public sealed class ReminderEditorViewModel : ViewModelBase
+public sealed partial class ReminderEditorViewModel : ViewModelBase
 {
     private readonly ReminderConfig _original;
     private ScheduleType _scheduleType;
@@ -17,7 +17,7 @@ public sealed class ReminderEditorViewModel : ViewModelBase
     private string _name, _launchUri, _intervalHours, _intervalMinutes, _weekInterval;
     private bool _requiresManualAck, _hasStartAt;
     private DateTime? _startDate;
-    private string? _iconPath, _soundPath;
+    private string? _iconPath;
     private string _error = "", _nameError = "", _uriError = "", _intervalError = "", _weeksError = "", _startError = "";
     private string _summary = "", _nextText = "";
     private bool _isValid;
@@ -40,7 +40,9 @@ public sealed class ReminderEditorViewModel : ViewModelBase
         _intervalMinutes = c.Interval.Minutes.ToString();
         _weekInterval = c.WeekInterval.ToString();
         (_dayOfWeek, _requiresManualAck, MissedPolicy) = (c.DayOfWeek, c.RequiresManualAck, c.MissedPolicy);
-        (_iconPath, _soundPath) = (c.IconPath, c.SoundPath);
+        _iconPath = c.IconPath;
+        (_audio, _pickFile) = (audio, pickFile);
+        SoundOptions = CreateSoundOptions(c.SoundPath);
 
         var start = c.StartAt?.ToLocalTime().DateTime;
         _hasStartAt = start is not null;
@@ -50,10 +52,8 @@ public sealed class ReminderEditorViewModel : ViewModelBase
         PickIconCommand = new RelayCommand(() =>
             IconPath = pickFile($"{LocalizationService.Get("Editor_ImageFilter")} (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg") ?? IconPath);
         ClearIconCommand = new RelayCommand(() => IconPath = null);
-        PickSoundCommand = new RelayCommand(() =>
-            SoundPath = pickFile($"{LocalizationService.Get("Editor_SoundFilter")} (*.wav)|*.wav") ?? SoundPath);
-        ClearSoundCommand = new RelayCommand(() => { audio.Stop(); SoundPath = null; });
-        TestSoundCommand = new RelayCommand(() => Error = audio.TryPlay(SoundPath) ?? "");
+        PickSoundCommand = new RelayCommand(() => PickCustomSound(_selectedSound));
+        TestSoundCommand = new RelayCommand(() => SoundError = audio.TryPlay(SoundPath) ?? "");
         TestNotificationCommand = new RelayCommand(() => testNotification(_original with
         {
             Name = Name.Trim(), Title = Title.Trim(), Message = Message.Trim(),
@@ -118,15 +118,7 @@ public sealed class ReminderEditorViewModel : ViewModelBase
         set { if (Set(ref _iconPath, value)) OnPropertyChanged(nameof(IconName)); }
     }
 
-    public string? SoundPath
-    {
-        get => _soundPath;
-        set { if (Set(ref _soundPath, value)) OnPropertyChanged(nameof(SoundName)); }
-    }
-
     public string IconName => Path.GetFileName(IconPath) is { Length: > 0 } n ? n : LocalizationService.Get("Editor_NoImage");
-    public string SoundName => Path.GetFileName(SoundPath) is { Length: > 0 } n ? n : LocalizationService.Get("Editor_NoSound");
-
     public string Error { get => _error; private set => Set(ref _error, value); }
     public string NameError { get => _nameError; private set => Set(ref _nameError, value); }
     public string UriError { get => _uriError; private set => Set(ref _uriError, value); }
@@ -157,8 +149,7 @@ public sealed class ReminderEditorViewModel : ViewModelBase
 
     public ICommand PickIconCommand { get; }
     public ICommand ClearIconCommand { get; }
-    public ICommand PickSoundCommand { get; }
-    public ICommand ClearSoundCommand { get; }
+    public ICommand PickSoundCommand { get; }    
     public ICommand TestSoundCommand { get; }
     public ICommand TestNotificationCommand { get; }
     public ICommand SaveCommand { get; }
