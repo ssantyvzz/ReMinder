@@ -170,14 +170,14 @@ public sealed class SettingsViewModel : ViewModelBase, IDisposable
 
     private static string DescribeImport(ImportResult result)
     {
-        if (result.Imported == 0 && result.Skipped > 0) return LocalizationService.Get("Backup_NothingNew");
+        if (result is { Imported: 0, Expired: 0, Skipped: > 0 }) return LocalizationService.Get("Backup_NothingNew");
 
         var text = result.Imported == 1
             ? LocalizationService.Get("Backup_ImportedOne")
             : LocalizationService.Format("Backup_ImportedMany", result.Imported);
-        return result.Skipped > 0
-            ? $"{text} {LocalizationService.Format("Backup_Skipped", result.Skipped)}"
-            : text;
+        if (result.Skipped > 0) text = $"{text} {LocalizationService.Format("Backup_Skipped", result.Skipped)}";
+        if (result.Expired > 0) text = $"{text} {LocalizationService.Format("Backup_Expired", result.Expired)}";
+        return text;
     }
 
     private void OpenFolder()

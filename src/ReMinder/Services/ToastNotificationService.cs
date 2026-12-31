@@ -44,15 +44,18 @@ public sealed class ToastNotificationService : IDisposable
 
             if (config.RequiresManualAck)
                 builder.AddButton(new ToastButton()
-                    .SetContent(LocalizationService.Get("Toast_Confirm"))
+                    .SetContent(LocalizationService.Get(config.ScheduleType == ScheduleType.OneTime
+                        ? "Toast_ConfirmOnce" : "Toast_Confirm"))
                     .AddArgument("action", "ack")
                     .SetBackgroundActivation());
 
-            builder.AddButton(new ToastButton()
-                .SetContent(LocalizationService.Get("Toast_Snooze"))
-                .AddArgument("action", "snooze")
-                .AddArgument("minutes", 10)
-                .SetBackgroundActivation());
+            // A one-time reminder without confirmation is already deleted, so there is nothing to snooze
+            if (config.ScheduleType != ScheduleType.OneTime || config.RequiresManualAck)
+                builder.AddButton(new ToastButton()
+                    .SetContent(LocalizationService.Get("Toast_Snooze"))
+                    .AddArgument("action", "snooze")
+                    .AddArgument("minutes", 10)
+                    .SetBackgroundActivation());
 
             builder.Show();
             return true;

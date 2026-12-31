@@ -62,8 +62,15 @@ public sealed class HistoryViewModel : ViewModelBase, IDisposable
             HistoryEventType.MissedTriggered => ("\uE7BA", "#C25100"),
             _ => ("\uEA8F", "#0067C0")
         };
-        var label = LocalizationService.Get($"Event_{e.EventType}");
+        var key = e switch
+        {
+            { IsOneTime: true, EventType: HistoryEventType.Acknowledged } => "Event_AcknowledgedOnce",
+            { IsOneTime: true, EventType: HistoryEventType.MissedSkipped } => "Event_MissedDiscarded",
+            _ => $"Event_{e.EventType}"
+        };
+        var label = LocalizationService.Get(key);
         if (!string.IsNullOrEmpty(e.Details)) label = $"{label} {e.Details}";
+        if (e.IsOneTime) label = $"{label} • {LocalizationService.Get("Badge_OneTime")}";
         return new(glyph, color, e.ReminderName, label, FormatWhen(e.TimestampUtc));
     }
 

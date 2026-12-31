@@ -14,7 +14,12 @@ public sealed partial class MainViewModel
         var replace = mode == ImportMode.Replace;
         var current = Reminders.Select(r => r.Config).ToList();
 
-        List<ReminderConfig> toAdd = replace ? backup.Reminders : BackupService.SelectNew(current, backup.Reminders);
+        // One-time reminders from the past would fire or vanish right away, so they are left out
+        var now = DateTimeOffset.UtcNow;
+        var usable = backup.Reminders.Where(r => !ScheduleCalculator.IsExpired(r, now)).ToList();
+        var expired = backup.Reminders.Count - usable.Count;
+
+        List<ReminderConfig> toAdd = replace ? usable : BackupService.SelectNew(current, usable);
         List<ReminderConfig> all = replace ? toAdd : current.Concat(toAdd).ToList();
 
         // Replace restarts every countdown; Merge keeps the running ones and schedules only the new ones
@@ -28,6 +33,6 @@ public sealed partial class MainViewModel
         foreach (var config in toAdd) Reminders.Add(CreateItem(config));
         RefreshStates();
 
-        return new ImportResult(toAdd.Count, backup.Reminders.Count - toAdd.Count);
+        return new ImportResult(toAdd.Count, usable.Count - toAdd.Count, expired);
     }
 }

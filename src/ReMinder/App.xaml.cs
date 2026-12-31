@@ -58,6 +58,8 @@ public partial class App : Application
                 _viewModel.RefreshStates();
                 _tray.SetPending(_viewModel.PendingConfirmations.Count);
             });
+            _scheduler.ReminderCompleted += (_, reminder) =>
+                Dispatcher.BeginInvoke(() => _viewModel.RemoveCompleted(reminder));
             _scheduler.ReminderTriggered += (_, args) => Dispatcher.BeginInvoke(() => Alert(args.Reminder));
             _scheduler.Start();
         }

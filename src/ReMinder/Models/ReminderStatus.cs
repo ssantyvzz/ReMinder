@@ -1,3 +1,3 @@
 namespace ReMinder.Models;
 
-public enum ReminderStatus { Scheduled, WaitingConfirmation, Snoozed, Paused }
+public enum ReminderStatus { Scheduled, WaitingConfirmation, Snoozed, Paused, Completed }

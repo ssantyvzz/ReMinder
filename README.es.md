@@ -9,6 +9,7 @@ Aplicación ligera de recordatorios para escritorio Windows, inspirada en la app
 - **Diaria** a una hora fija
 - **Intervalo** en horas y minutos
 - **Semanal** o cada *N* semanas, en el día y la hora elegidos
+- **Aviso único:** suena en la fecha que elijas y después se elimina (o cuando lo confirmes)
 - **Fecha y hora de inicio opcionales** (`StartAt`); fijan el ciclo semanal
 - **Confirmación manual:** el temporizador espera a que confirmes
 - **Notificaciones Toast** con *Confirmar y reiniciar*, *Posponer 10 min*, imagen, sonido `.wav` y URI de lanzamiento

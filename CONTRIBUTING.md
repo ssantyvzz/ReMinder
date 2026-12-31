@@ -15,7 +15,6 @@ Keep commits atomic and buildable. Never commit `bin/`, `obj/`, `.vs/`, `publish
 - MVVM; no business logic in code-behind
 - Modern C#: file-scoped namespaces, records where useful, nullable reference types
 - Missing optional files (image, sound) must never crash the app
-- No keyboard automation or Discord user tokens; Discord integration is limited to `discord://` URIs
 
 ## Pull requests
 1. Run `dotnet build src/ReMinder/ReMinder.csproj -c Release`.

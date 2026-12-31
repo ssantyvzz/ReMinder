@@ -135,6 +135,8 @@ public sealed class BackupService
         if (reminder.ScheduleType == ScheduleType.Interval
             && (reminder.Interval <= TimeSpan.Zero || reminder.Interval >= MaxInterval)) return false;
 
+        if (reminder.ScheduleType == ScheduleType.OneTime && reminder.StartAt is null) return false;
+
         var uri = reminder.LaunchUri?.Trim();
         if (!string.IsNullOrEmpty(uri))
         {

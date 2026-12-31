@@ -93,8 +93,11 @@
                         <views:Spinner Value="{Binding Minute}" Maximum="59" LargeStep="5" />
                     </StackPanel>
                 </StackPanel>
-                <CheckBox IsChecked="{Binding HasStartAt}" Content="{views:Loc Editor_StartAt}" Margin="0,16,0,0" />
-                <StackPanel Visibility="{Binding HasStartAt, Converter={StaticResource Show}}">
+                <CheckBox IsChecked="{Binding HasStartAt}" Content="{views:Loc Editor_StartAt}" Margin="0,16,0,0"
+                          Visibility="{Binding IsRecurring, Converter={StaticResource Show}}" />
+                <StackPanel Visibility="{Binding ShowStartFields, Converter={StaticResource Show}}">
+                    <TextBlock Text="{views:Loc Editor_OnceWhen}" Style="{StaticResource Label}"
+                               Visibility="{Binding IsOneTime, Converter={StaticResource Show}}" />
                     <DatePicker SelectedDate="{Binding StartDate}" AutomationProperties.Name="{views:Loc Editor_StartDate}" Margin="0,8" />
                     <StackPanel Orientation="Horizontal">
                         <views:Spinner Value="{Binding StartHour}" Maximum="23" LargeStep="3" />
@@ -104,7 +107,7 @@
                     <TextBlock Text="{Binding StartError}" Style="{StaticResource Error}" />
                 </StackPanel>
                 <CheckBox IsChecked="{Binding RequiresManualAck}" Margin="0,16,0,0">
-                    <TextBlock Text="{views:Loc Editor_ManualAck}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding ManualAckLabel}" TextWrapping="Wrap" />
                 </CheckBox>
                 <TextBlock Text="{views:Loc Editor_Missed}" Style="{StaticResource Label}" />
                 <ComboBox ItemsSource="{Binding MissedPolicies}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding MissedPolicy}" />

@@ -10,4 +10,5 @@ public sealed record HistoryEntry
     public HistoryEventType EventType { get; init; }
     public DateTimeOffset TimestampUtc { get; init; }
     public string? Details { get; init; }
+    public bool IsOneTime { get; init; }
 }

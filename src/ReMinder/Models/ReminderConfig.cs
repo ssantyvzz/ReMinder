@@ -9,7 +9,7 @@ public sealed record ReminderConfig
     public bool IsEnabled { get; init; } = true;
 
     public ScheduleType ScheduleType { get; init; }
-    public DateTimeOffset? StartAt { get; init; }   // Delayed start; anchor for Weekly
+    public DateTimeOffset? StartAt { get; init; }   // Delayed start; anchor for Weekly; target for OneTime
     public int MinuteOfHour { get; init; }          // HourlyAtMinute
     public TimeOnly TimeOfDay { get; init; }        // DailyAtTime, Weekly
     public TimeSpan Interval { get; init; }         // Interval

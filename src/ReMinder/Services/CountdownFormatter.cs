@@ -15,7 +15,7 @@ public static class CountdownFormatter
 
         if (state.Status == ReminderStatus.Snoozed)
             return LocalizationService.Format("Status_Snoozed", (int)left.TotalMinutes, left.Seconds);
-        if (config.StartAt is { } start && start > nowUtc)
+        if (config.ScheduleType != ScheduleType.OneTime && config.StartAt is { } start && start > nowUtc)
             return LocalizationService.Format("Status_Starts", start.ToLocalTime().DateTime);
 
         return left.TotalDays >= 1

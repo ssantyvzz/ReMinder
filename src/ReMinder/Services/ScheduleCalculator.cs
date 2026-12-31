@@ -28,12 +28,20 @@ public static class ScheduleCalculator
             ScheduleType.DailyAtTime => NextDaily(config, floor, zone),
             ScheduleType.Interval => NextInterval(config, afterUtc, intervalBaseUtc),
             ScheduleType.Weekly => NextWeekly(config, floor, config.StartAt ?? anchorUtc, zone),
+            ScheduleType.OneTime => config.StartAt is { } at && at > afterUtc ? at.ToUniversalTime() : null,
             _ => null
         };
     }
 
-    public static string GetKey(ReminderConfig c) => string.Create(CultureInfo.InvariantCulture,
-        $"{c.ScheduleType}|{c.StartAt?.UtcDateTime:O}|{c.MinuteOfHour}|{c.TimeOfDay:HH\\:mm}|{c.Interval:c}|{c.WeekInterval}|{c.DayOfWeek}");
+    /// <summary>True for a one-time reminder whose moment has already passed.</summary>
+    public static bool IsExpired(ReminderConfig c, DateTimeOffset nowUtc) =>
+        c.ScheduleType == ScheduleType.OneTime && !(c.StartAt > nowUtc);
+
+    // Only the fields that affect the schedule; a one-time reminder has just its date
+    public static string GetKey(ReminderConfig c) => c.ScheduleType == ScheduleType.OneTime
+        ? string.Create(CultureInfo.InvariantCulture, $"{c.ScheduleType}|{c.StartAt?.UtcDateTime:O}")
+        : string.Create(CultureInfo.InvariantCulture,
+            $"{c.ScheduleType}|{c.StartAt?.UtcDateTime:O}|{c.MinuteOfHour}|{c.TimeOfDay:HH\\:mm}|{c.Interval:c}|{c.WeekInterval}|{c.DayOfWeek}");
 
     private static DateTimeOffset? NextHourly(ReminderConfig c, DateTimeOffset floor, TimeZoneInfo zone)
     {

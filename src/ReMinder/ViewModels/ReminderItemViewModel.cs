@@ -40,12 +40,15 @@ public sealed partial class ReminderItemViewModel : ViewModelBase
     public string Name => Config.Name;
     public string Title => Config.Title;
     public string Recurrence => RecurrenceFormatter.Format(Config);
+    public bool IsOneTime => Config.ScheduleType == ScheduleType.OneTime;
+    public string ConfirmLabel => LocalizationService.Get(IsOneTime ? "Card_ConfirmOnce" : "Card_Confirm");
     public string ToggleName => $"{LocalizationService.Get("Card_Toggle")}: {Config.Name}";
 
     public void RefreshLanguage()
     {
         OnPropertyChanged(nameof(Recurrence));
         OnPropertyChanged(nameof(ToggleName));
+        OnPropertyChanged(nameof(ConfirmLabel));
     }
 
     public bool IsEnabled

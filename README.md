@@ -9,6 +9,7 @@ A lightweight Windows desktop reminder app, inspired by the Windows Clock app. B
 - **Daily** at a fixed time
 - **Interval** in hours and minutes
 - **Weekly** or every *N* weeks, on a chosen day and time
+- **One-time** reminders that delete themselves after firing (or after you confirm them)
 - **Optional start date and time** (`StartAt`); it anchors the weekly cycle
 - **Manual confirmation:** the timer waits until you confirm
 - **Toast notifications** with *Confirm & Restart*, *Snooze 10 min*, custom image, `.wav` sound and launch URI

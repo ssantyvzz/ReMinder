@@ -46,7 +46,8 @@ public sealed class HistoryService : IDisposable
                 ReminderName = config.Name,
                 EventType = type,
                 TimestampUtc = timestampUtc,
-                Details = details
+                Details = details,
+                IsOneTime = config.ScheduleType == ScheduleType.OneTime
             });
             Trim();
         }

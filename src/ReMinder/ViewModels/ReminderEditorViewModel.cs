@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
@@ -89,7 +90,15 @@ public sealed partial class ReminderEditorViewModel : ViewModelBase
     public DayOfWeek DayOfWeek { get => _dayOfWeek; set => Change(ref _dayOfWeek, value); }
     public bool RequiresManualAck { get => _requiresManualAck; set => Change(ref _requiresManualAck, value); }
     public MissedPolicy MissedPolicy { get; set; }
-    public bool HasStartAt { get => _hasStartAt; set => Change(ref _hasStartAt, value); }
+    public bool HasStartAt
+    {
+        get => _hasStartAt;
+        set
+        {
+            Change(ref _hasStartAt, value);
+            OnPropertyChanged(nameof(ShowStartFields));
+        }
+    }
     public DateTime? StartDate { get => _startDate; set => Change(ref _startDate, value); }
     public int StartHour { get => _startHour; set => Change(ref _startHour, value); }
     public int StartMinute { get => _startMinute; set => Change(ref _startMinute, value); }
@@ -99,11 +108,19 @@ public sealed partial class ReminderEditorViewModel : ViewModelBase
         get => _scheduleType;
         set
         {
+            if (value == _scheduleType) return;
+            if (value == ScheduleType.OneTime) SuggestOneTimeStart();
             Change(ref _scheduleType, value);
             OnPropertyChanged(nameof(IsHourly));
             OnPropertyChanged(nameof(IsInterval));
             OnPropertyChanged(nameof(IsWeekly));
             OnPropertyChanged(nameof(HasTime));
+            OnPropertyChanged(nameof(IsOneTime));
+            OnPropertyChanged(nameof(IsRecurring));
+            OnPropertyChanged(nameof(ShowStartFields));
+            OnPropertyChanged(nameof(ManualAckLabel));
+            OnPropertyChanged(nameof(MissedPolicies));
+            OnPropertyChanged(nameof(MissedPolicy)); // the list changed, so select the value again
         }
     }
 
@@ -111,6 +128,11 @@ public sealed partial class ReminderEditorViewModel : ViewModelBase
     public bool IsInterval => ScheduleType == ScheduleType.Interval;
     public bool IsWeekly => ScheduleType == ScheduleType.Weekly;
     public bool HasTime => ScheduleType is ScheduleType.DailyAtTime or ScheduleType.Weekly;
+
+    public bool IsOneTime => ScheduleType == ScheduleType.OneTime;
+    public bool IsRecurring => !IsOneTime;
+    public bool ShowStartFields => IsOneTime || HasStartAt;
+    public string ManualAckLabel => LocalizationService.Get(IsOneTime ? "Editor_ManualAckOnce" : "Editor_ManualAck");
 
     public string? IconPath
     {
@@ -139,12 +161,14 @@ public sealed partial class ReminderEditorViewModel : ViewModelBase
         new(ScheduleType.HourlyAtMinute, LocalizationService.Get("Schedule_Hourly")),
         new(ScheduleType.DailyAtTime, LocalizationService.Get("Schedule_Daily")),
         new(ScheduleType.Interval, LocalizationService.Get("Schedule_Interval")),
-        new(ScheduleType.Weekly, LocalizationService.Get("Schedule_Weekly"))
+        new(ScheduleType.Weekly, LocalizationService.Get("Schedule_Weekly")),
+        new(ScheduleType.OneTime, LocalizationService.Get("Schedule_Once"))
     ];
-    public IReadOnlyList<Option<MissedPolicy>> MissedPolicies { get; } =
+    // A one-time reminder has no next occurrence: skipping it means discarding it
+    public IReadOnlyList<Option<MissedPolicy>> MissedPolicies =>
     [
         new(MissedPolicy.FireImmediately, LocalizationService.Get("Missed_Fire")),
-        new(MissedPolicy.SkipToNext, LocalizationService.Get("Missed_Skip"))
+        new(MissedPolicy.SkipToNext, LocalizationService.Get(IsOneTime ? "Missed_Discard" : "Missed_Skip"))
     ];
 
     public ICommand PickIconCommand { get; }
@@ -177,6 +201,16 @@ public sealed partial class ReminderEditorViewModel : ViewModelBase
         (StartDate, StartHour, StartMinute, HasStartAt) = (date, 9, 0, true);
     }
 
+    // Avoids opening a new one-time reminder with an error because the default time already passed
+    private void SuggestOneTimeStart()
+    {
+        var current = (_startDate ?? DateTime.Today).Date.AddHours(_startHour).AddMinutes(_startMinute);
+        if (current > DateTime.Now) return;
+
+        var next = DateTime.Now.AddHours(2);
+        (StartDate, StartHour, StartMinute) = (next.Date, next.Hour, 0);
+    }
+
     private void Change<T>(ref T field, T value, [CallerMemberName] string? name = null)
     {
         if (Set(ref field, value, name)) Update();
@@ -207,8 +241,8 @@ public sealed partial class ReminderEditorViewModel : ViewModelBase
             ? LocalizationService.Get("Validation_Weeks") : "";
 
         DateTimeOffset? startAt = null;
-        StartError = HasStartAt && StartDate is null ? LocalizationService.Get("Validation_StartDate") : "";
-        if (HasStartAt && StartDate is { } date)
+        StartError = ShowStartFields && StartDate is null ? LocalizationService.Get("Validation_StartDate") : "";
+        if (ShowStartFields && StartDate is { } date)
         {
             var local = date.Date.AddHours(StartHour).AddMinutes(StartMinute);
             if (TimeZoneInfo.Local.IsInvalidTime(local)) local = local.AddHours(1); // skipped by DST
@@ -221,6 +255,11 @@ public sealed partial class ReminderEditorViewModel : ViewModelBase
             TimeOfDay = new TimeOnly(Hour, Minute), Interval = interval,
             WeekInterval = weeks, DayOfWeek = DayOfWeek, RequiresManualAck = RequiresManualAck
         };
+        // An unchanged past date is allowed, so a pending reminder can still be edited
+        if (IsOneTime && startAt is not null && ScheduleCalculator.IsExpired(config, DateTimeOffset.UtcNow)
+            && (IsNew || ScheduleCalculator.GetKey(config) != ScheduleCalculator.GetKey(_original)))
+            StartError = LocalizationService.Get("Validation_Past");
+
         var scheduleValid = IntervalError + WeeksError + StartError == "";
         IsValid = scheduleValid && NameError + UriError == "";
         Result = IsValid ? config : null;
@@ -231,6 +270,16 @@ public sealed partial class ReminderEditorViewModel : ViewModelBase
 
     private string DescribeNext(ReminderConfig config)
     {
+        if (config.ScheduleType == ScheduleType.OneTime && config.StartAt is { } at
+            && !ScheduleCalculator.IsExpired(config, DateTimeOffset.UtcNow))
+        {
+            var local = at.ToLocalTime().DateTime;
+            var key = config.RequiresManualAck ? "Preview_OnceAck" : "Preview_Once";
+            if (local.Hour == 1) key += "_One"; // Spanish says "a la 01:00"
+            return LocalizationService.Format(key, RecurrenceFormatter.FormatDate(local),
+                local.ToString("HH:mm", CultureInfo.InvariantCulture));
+        }
+
         // The engine keeps the running countdown when the schedule does not change
         if (!IsNew && ScheduleCalculator.GetKey(config) == ScheduleCalculator.GetKey(_original))
             return LocalizationService.Get("Preview_Unchanged");

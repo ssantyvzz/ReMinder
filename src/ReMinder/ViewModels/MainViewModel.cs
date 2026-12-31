@@ -46,7 +46,7 @@ public sealed partial class MainViewModel : ViewModelBase
     public ICommand AddCommand { get; }
 
     private ReminderItemViewModel CreateItem(ReminderConfig config) =>
-        new(config, TryUpdate, Edit, Delete, Confirmed);
+        new(config, TryToggle, Edit, Delete, Confirmed);
 
     public void RefreshStates()
     {
@@ -88,8 +88,22 @@ public sealed partial class MainViewModel : ViewModelBase
     private void Edit(ReminderItemViewModel item)
     {
         if (ShowEditor(item.Config) is not { } config || !TryUpdate(config)) return;
-        Reminders[Reminders.IndexOf(item)] = CreateItem(config);
+        var index = Reminders.IndexOf(item);
+        if (index >= 0) Reminders[index] = CreateItem(config);
+        // It fired and was deleted while the editor was open: a new date brings it back
+        else if (!ScheduleCalculator.IsExpired(config, DateTimeOffset.UtcNow)
+                 && TrySave(Reminders.Select(r => r.Config).Append(config)))
+            Reminders.Add(CreateItem(config));
         RefreshStates();
+    }
+
+    /// <summary>Drops the card of a finished one-time reminder, unless it was rescheduled meanwhile.</summary>
+    public void RemoveCompleted(ReminderConfig completed)
+    {
+        var key = ScheduleCalculator.GetKey(completed);
+        var item = Reminders.FirstOrDefault(r =>
+            r.Config.Id == completed.Id && ScheduleCalculator.GetKey(r.Config) == key);
+        if (item is not null) Reminders.Remove(item);
     }
 
     private void Delete(ReminderItemViewModel item)
@@ -109,6 +123,16 @@ public sealed partial class MainViewModel : ViewModelBase
         foreach (var config in configs) Reminders.Add(CreateItem(config));
         RefreshStates();
     });
+
+    private bool TryToggle(ReminderConfig config)
+    {
+        if (config.IsEnabled && ScheduleCalculator.IsExpired(config, DateTimeOffset.UtcNow))
+        {
+            ShowError(LocalizationService.Get("Error_Expired"));
+            return false;
+        }
+        return TryUpdate(config);
+    }
 
     private bool TryUpdate(ReminderConfig config) =>
         TrySave(Reminders.Select(r => r.Config.Id == config.Id ? config : r.Config));

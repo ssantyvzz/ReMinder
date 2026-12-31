@@ -49,6 +49,16 @@ public sealed class StorageService
         lock (_gate) Write(RemindersPath, items.ToList());
     }
 
+    /// <summary>Reads, filters and writes under one lock, so a concurrent save is never lost.</summary>
+    public void RemoveReminders(Predicate<ReminderConfig> match)
+    {
+        lock (_gate)
+        {
+            var items = LoadReminders();
+            if (items.RemoveAll(match) > 0) Write(RemindersPath, items);
+        }
+    }
+
     public void SaveStates(IEnumerable<ReminderState> items)
     {
         lock (_gate) Write(StatePath, items.ToList());
