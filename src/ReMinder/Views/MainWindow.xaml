@@ -10,7 +10,26 @@
     </Window.InputBindings>
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="Show" />
-        <Style x:Key="IconButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Style x:Key="IconButton" TargetType="Button">
+<Setter Property="Template">
+    <Setter.Value>
+        <ControlTemplate TargetType="Button">
+            <Border x:Name="Root" CornerRadius="4" Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter TargetName="Root" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                </Trigger>
+                <Trigger Property="IsKeyboardFocused" Value="True">
+                    <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource FocusStrokeColorOuterBrush}" />
+                    <Setter TargetName="Root" Property="BorderThickness" Value="2" />
+                </Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
+    </Setter.Value>
+</Setter>
             <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets" />
             <Setter Property="FontSize" Value="15" />
             <Setter Property="Width" Value="32" />
@@ -48,6 +67,33 @@
                 <ComboBoxItem Content="{views:Loc Sort_Name}" />
             </ComboBox>
             <ListBox SelectedIndex="{Binding FilterIndex}" BorderThickness="0" Background="Transparent">
+    <ListBox.ItemContainerStyle>
+        <Style TargetType="ListBoxItem">
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Pill" CornerRadius="14" Padding="14,5" Margin="0,0,6,0"
+                                Background="Transparent" BorderThickness="2" BorderBrush="Transparent">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Pill" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Pill" Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Pill" Property="BorderBrush" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </ListBox.ItemContainerStyle>
                 <ListBox.ItemsPanel>
                     <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
                 </ListBox.ItemsPanel>
@@ -73,8 +119,8 @@
                                     <Setter Property="BorderThickness" Value="1" />
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding IsWaiting}" Value="True">
-                                            <Setter Property="Background" Value="#22FFB900" />
-                                            <Setter Property="BorderBrush" Value="#FFB900" />
+                                            <Setter Property="Background" Value="{DynamicResource PendingBackgroundBrush}" />
+                                            <Setter Property="BorderBrush" Value="{DynamicResource PendingBorderBrush}" />
                                             <Setter Property="BorderThickness" Value="2" />
                                         </DataTrigger>
                                     </Style.Triggers>
@@ -103,7 +149,7 @@
                                             Visibility="{Binding IsOneTime, Converter={StaticResource Show}}">
                                         <TextBlock Text="{views:Loc Badge_OneTime}" FontSize="12" />
                                     </Border>
-                                    <Border Background="#FFB900" CornerRadius="4" Padding="8,2" Margin="0,8,0,0" HorizontalAlignment="Left"
+                                    <Border Background="{DynamicResource PendingBadgeBrush}" CornerRadius="4" Padding="8,2" Margin="0,8,0,0" HorizontalAlignment="Left"
                                             Visibility="{Binding IsWaiting, Converter={StaticResource Show}}">
                                         <TextBlock Text="{views:Loc Badge_Waiting}" Foreground="Black" FontSize="12" FontWeight="SemiBold" />
                                     </Border>

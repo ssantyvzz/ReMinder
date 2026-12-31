@@ -135,6 +135,7 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        ThemeService.Shutdown();
         _scheduler?.Dispose();
         _history?.Dispose();
         _toasts?.Dispose();

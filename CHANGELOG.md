@@ -3,6 +3,8 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+### Fixed
+- Light and dark themes now switch completely, follow the Windows accent color and match the title bar
 ### Added
 - Mute notifications from the tray for 30 minutes, 1 hour, 2 hours or until resumed; timers keep running
 
