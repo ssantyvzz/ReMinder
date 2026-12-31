@@ -80,6 +80,19 @@ public sealed class SettingsViewModel : ViewModelBase, IDisposable
         set => _main.StartWithWindows = value;
     }
 
+    public bool IsMuted
+    {
+        get => _main.IsMuted;
+        set
+        {
+            if (value == _main.IsMuted) return;
+            if (value) _main.Mute(null);
+            else _main.Unmute();
+        }
+    }
+
+    public string MuteText => _main.MuteText;
+
     public string DataFolder => _storage.DataFolder;
 
     public string Version => LocalizationService.Format("Settings_Version",
@@ -196,6 +209,7 @@ public sealed class SettingsViewModel : ViewModelBase, IDisposable
     private void OnMainChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(MainViewModel.StartWithWindows)) OnPropertyChanged(nameof(StartWithWindows));
+        if (e.PropertyName is nameof(IsMuted) or nameof(MuteText)) OnPropertyChanged(e.PropertyName);
     }
 
     private void OnLanguageChanged(object? sender, EventArgs e)

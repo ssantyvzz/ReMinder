@@ -14,6 +14,7 @@ Aplicación ligera de recordatorios para escritorio Windows, inspirada en la app
 - **Confirmación manual:** el temporizador espera a que confirmes
 - **Notificaciones Toast** con *Confirmar y reiniciar*, *Posponer 10 min*, imagen, sonido `.wav` y URI de lanzamiento
 - **Bandeja del sistema:** al cerrar la ventana los recordatorios siguen activos
+- **Silencio:** calla los avisos por un rato o hasta que los reactives; los temporizadores siguen
 - **Ajustes:** inglés o español (se aplica al instante) y tema claro, oscuro o del sistema
 - **Inicio con Windows**, instancia única y política para avisos perdidos con el equipo apagado
 - **Copias de seguridad:** exporta recordatorios y preferencias a un archivo `.json` e impórtalos combinando o reemplazando

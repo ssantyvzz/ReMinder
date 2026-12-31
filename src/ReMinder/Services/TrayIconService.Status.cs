@@ -7,9 +7,10 @@ public sealed partial class TrayIconService
     private System.Drawing.Icon? _badgeIcon;
 
     /// <summary>Updates the tooltip and the orange dot. Call on the UI thread.</summary>
-    public void SetPending(int count)
+    public void SetPending(int count, string muteText)
     {
         var text = count == 0 ? "ReMinder" : LocalizationService.Format("Tray_Waiting", count);
+        if (muteText.Length > 0) text = $"{text}\n{muteText}";
         if (_icon.Text == text) return;
 
         _icon.Text = text;

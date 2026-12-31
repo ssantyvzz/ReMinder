@@ -36,7 +36,7 @@ public sealed class HistoryService : IDisposable
         lock (_gate) return _entries.ToList();
     }
 
-    public void Add(ReminderConfig config, HistoryEventType type, DateTimeOffset timestampUtc, string? details = null)
+    public void Add(ReminderConfig config, HistoryEventType type, DateTimeOffset timestampUtc, string? details = null, bool muted = false)
     {
         lock (_gate)
         {
@@ -47,7 +47,8 @@ public sealed class HistoryService : IDisposable
                 EventType = type,
                 TimestampUtc = timestampUtc,
                 Details = details,
-                IsOneTime = config.ScheduleType == ScheduleType.OneTime
+                IsOneTime = config.ScheduleType == ScheduleType.OneTime,
+                IsMuted = muted
             });
             Trim();
         }

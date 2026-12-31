@@ -11,4 +11,5 @@ public sealed record HistoryEntry
     public DateTimeOffset TimestampUtc { get; init; }
     public string? Details { get; init; }
     public bool IsOneTime { get; init; }
+    public bool IsMuted { get; init; }
 }

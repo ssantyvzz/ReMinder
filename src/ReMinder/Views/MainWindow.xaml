@@ -35,7 +35,11 @@
             <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE81C;"
                     Click="History_Click" ToolTip="{views:Loc Main_History}"
                     AutomationProperties.Name="{views:Loc Main_History}" />
-            <TextBlock Text="{views:Loc Main_Title}" FontSize="28" FontWeight="SemiBold" />
+            <TextBlock DockPanel.Dock="Right" Text="{Binding MuteText, Mode=OneWay}" VerticalAlignment="Center" Margin="0,0,12,0"
+                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                       Visibility="{Binding IsMuted, Mode=OneWay, Converter={StaticResource Show}}" />
+            
+<TextBlock Text="{views:Loc Main_Title}" FontSize="28" FontWeight="SemiBold" />
         </DockPanel>
 
         <DockPanel Grid.Row="1" Margin="0,12">

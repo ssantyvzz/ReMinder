@@ -164,7 +164,9 @@ public sealed class BackupService
             {
                 Language = settings.Language is LocalizationService.English or LocalizationService.Spanish
                     ? settings.Language : null,
-                Theme = Enum.IsDefined(settings.Theme) ? settings.Theme : AppTheme.System
+                Theme = Enum.IsDefined(settings.Theme) ? settings.Theme : AppTheme.System,
+                MuteIndefinitely = settings.MuteIndefinitely,
+                MuteUntilUtc = settings.MuteUntilUtc
             };
 
     private static void TryDelete(string path)

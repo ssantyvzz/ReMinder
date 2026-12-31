@@ -71,7 +71,9 @@ public sealed class HistoryViewModel : ViewModelBase, IDisposable
         var label = LocalizationService.Get(key);
         if (!string.IsNullOrEmpty(e.Details)) label = $"{label} {e.Details}";
         if (e.IsOneTime) label = $"{label} • {LocalizationService.Get("Badge_OneTime")}";
-        return new(glyph, color, e.ReminderName, label, FormatWhen(e.TimestampUtc));
+        if (e.IsMuted) label = $"{label} • {LocalizationService.Get("Event_Muted")}";
+        
+return new(glyph, color, e.ReminderName, label, FormatWhen(e.TimestampUtc));
     }
 
     private static string FormatWhen(DateTimeOffset utc)

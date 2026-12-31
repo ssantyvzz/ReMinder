@@ -38,7 +38,10 @@ public partial class App : Application
             LocalizationService.Instance.SetLanguage(settings.Language); // before any view exists
             ThemeService.Apply(settings.Theme);
             _history = new HistoryService(storage.DataFolder);
-            _scheduler = new SchedulerEngine(storage, _history);
+            _scheduler = new SchedulerEngine(storage, _history)
+            {
+                IsMuted = now => _viewModel?.Settings.IsMuted(now) == true
+            };
             _viewModel = new MainViewModel(storage, _scheduler, _startup, settings);
             _window = new MainWindow(_viewModel, storage)
             {
@@ -50,17 +53,24 @@ public partial class App : Application
                 () => _viewModel.StartWithWindows,
                 () => _viewModel.StartWithWindows = !_viewModel.StartWithWindows,
                 OpenSettings);
+            _tray.AddMuteMenu(() => _viewModel.IsMuted, () => _viewModel.IsMutedIndefinitely,
+                duration => { _viewModel.Mute(duration); _audio.Stop(); }, _viewModel.Unmute);
+            _viewModel.MuteExpired += () => _tray.Notify("ReMinder", LocalizationService.Get("Mute_Resumed"));
             _toasts = new ToastNotificationService(
                 activation => Dispatcher.BeginInvoke(() => OnToastActivated(activation)));
 
             _scheduler.Ticked += (_, _) => Dispatcher.BeginInvoke(() =>
             {
                 _viewModel.RefreshStates();
-                _tray.SetPending(_viewModel.PendingConfirmations.Count);
+                _viewModel.RefreshMute();
+                _tray.SetPending(_viewModel.PendingConfirmations.Count, _viewModel.MuteText);
             });
             _scheduler.ReminderCompleted += (_, reminder) =>
                 Dispatcher.BeginInvoke(() => _viewModel.RemoveCompleted(reminder));
-            _scheduler.ReminderTriggered += (_, args) => Dispatcher.BeginInvoke(() => Alert(args.Reminder));
+            _scheduler.ReminderTriggered += (_, args) =>
+            {
+                if (!args.Muted) Dispatcher.BeginInvoke(() => Alert(args.Reminder));
+            };
             _scheduler.Start();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

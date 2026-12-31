@@ -4,10 +4,11 @@ using ReMinder.Models;
 
 namespace ReMinder.Services;
 
-public sealed class ReminderTriggeredEventArgs(ReminderConfig reminder, ReminderState state) : EventArgs
+public sealed class ReminderTriggeredEventArgs(ReminderConfig reminder, ReminderState state, bool muted) : EventArgs
 {
     public ReminderConfig Reminder { get; } = reminder;
     public ReminderState State { get; } = state;
+    public bool Muted { get; } = muted;
 }
 
 /// <summary>Events are raised on a background thread; UI subscribers must use the Dispatcher.</summary>
@@ -25,6 +26,10 @@ public sealed class SchedulerEngine : IDisposable
     // One-time reminders already removed (id -> schedule), in case a stale list is saved again
     private readonly Dictionary<Guid, string> _completed = [];
     private bool _dirty;
+    private bool _muted;
+
+    /// <summary>Only affects alerts and history; scheduling never pauses.</summary>
+    public Func<DateTimeOffset, bool> IsMuted { get; init; } = _ => false;
     private bool _firstPass = true;
     private bool _started;
 
@@ -143,7 +148,9 @@ public sealed class SchedulerEngine : IDisposable
         lock (_gate)
         {
             var now = _clock.GetUtcNow();
-            foreach (var config in _reminders)
+            _muted = IsMuted(now);
+            
+foreach (var config in _reminders)
             {
                 var current = _states.GetValueOrDefault(config.Id);
                 var updated = Evaluate(config, current, now, out var trigger);
@@ -152,7 +159,7 @@ public sealed class SchedulerEngine : IDisposable
                     _states[config.Id] = updated;
                     _dirty = true;
                 }
-                if (trigger) fired.Add(new(config, updated));
+                if (trigger) fired.Add(new(config, updated, _muted));
             }
             _firstPass = false;
             Save(); // persisted before notifying, so a crash cannot repeat the alert
@@ -221,7 +228,7 @@ public sealed class SchedulerEngine : IDisposable
         }
 
         trigger = true;
-        _history.Add(config, missed ? HistoryEventType.MissedTriggered : HistoryEventType.Triggered, now);
+        _history.Add(config, missed ? HistoryEventType.MissedTriggered : HistoryEventType.Triggered, now, muted: _muted);
         var finished = oneTime && !config.RequiresManualAck;
         return state with
         {

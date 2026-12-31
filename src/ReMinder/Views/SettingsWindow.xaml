@@ -54,7 +54,22 @@
             </Grid>
         </Border>
 
-        <TextBlock Text="{views:Loc Settings_Data}" Style="{StaticResource Header}" />
+        <Border Style="{StaticResource Card}">
+            <DockPanel>
+                <CheckBox DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource ToggleSwitch}"
+                          IsChecked="{Binding IsMuted}" AutomationProperties.Name="{views:Loc Mute_Menu}" />
+                <StackPanel>
+                    <TextBlock Text="{views:Loc Mute_Menu}" />
+                    <TextBlock Text="{Binding MuteText, Mode=OneWay}" FontSize="12" TextWrapping="Wrap"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Text="{views:Loc Mute_Hint}" FontSize="12" TextWrapping="Wrap"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        
+<TextBlock Text="{views:Loc Settings_Data}" Style="{StaticResource Header}" />
         <Border Style="{StaticResource Card}">
             <StackPanel>
                 <TextBlock Text="{Binding DataFolder, Mode=OneWay}" TextWrapping="Wrap" FontSize="12"
