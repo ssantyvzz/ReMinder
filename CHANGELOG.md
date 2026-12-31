@@ -3,18 +3,18 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
-### Fixed
-- Light and dark themes now switch completely, follow the Windows accent color and match the title bar
-### Added
-- Mute notifications from the tray for 30 minutes, 1 hour, 2 hours or until resumed; timers keep running
 
-## [1.3.0] - 2026-12-24
+## [1.3.0] - 2026-12-31
 ### Added
 - One-time reminders: they fire on a chosen date and time and then delete themselves (after confirmation, if required)
 - "One-time" badge on the card and matching notes in the history
+- Mute notifications from the tray for 30 minutes, 1 hour, 2 hours or until resumed; timers keep running
 
 ### Changed
 - Importing a backup leaves out one-time reminders whose date has already passed
+
+### Fixed
+- Light and dark themes now switch completely, follow the Windows accent color and match the title bar
 
 ## [1.2.1] - 2026-12-22
 ### Changed
